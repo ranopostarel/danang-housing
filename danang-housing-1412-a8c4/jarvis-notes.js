@@ -1,4 +1,4 @@
-/* jarvis-notes.js 1.2 — drop-in виджет быстрых пометок. Без CDN, без секретов в коде.
+/* jarvis-notes.js 1.3 — drop-in виджет быстрых пометок и решений. Без CDN, без секретов в коде.
    Подключение: <script defer src="jarvis-notes.js" data-project="..." data-api-base="https://..." data-page-title="..." data-empty-card-text="..."></script>
    Активные карточки: [data-note-card="<id>"][data-note-title="<заголовок>"]; архив не размечается. */
 (function () {
@@ -103,7 +103,11 @@
       return { kind: e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'timeout' : 'network', status: 0, json: null, error: '' };
     });
   }
-  var REJECT_TEXT = { text_too_long: 'Текст длиннее 1000 знаков.', empty_text: 'Пустая пометка.' };
+  var REJECT_TEXT = {
+    text_too_long: 'Текст длиннее 1000 знаков.',
+    empty_text: 'Пустая пометка.',
+    bad_decision: 'Некорректный код решения.',
+  };
   // единственное место, где класс ошибки превращается в русский текст
   function failText(r, what) {
     var code = r.status ? ' (ошибка ' + r.status + ')' : '';
@@ -163,6 +167,10 @@
     (slot || document.body).appendChild(btn);
     setBtn(btn, 0);
   }
+  function noteDisplayText(n) {
+    if (!n) return '';
+    return n.text || n.decision_label || n.decision || '';
+  }
   function updateStrip(card, id) {
     var ns = notesFor(id);
     var s = card.querySelector('.jn-card-strip');
@@ -177,12 +185,20 @@
       s.addEventListener('click', function (ev) { ev.stopPropagation(); var b = card.querySelector('.jn-card-btn'); openSheet(id, card.getAttribute('data-note-title') || id, b); });
     }
     var last = ns[ns.length - 1];
-    s.textContent = last.text + (ns.length > 1 ? '  +' + (ns.length - 1) : '');
+    s.textContent = noteDisplayText(last) + (ns.length > 1 ? '  +' + (ns.length - 1) : '');
+  }
+  function emitChange() {
+    try {
+      window.dispatchEvent(new CustomEvent('jarvis-notes:change', {
+        detail: { project: PROJECT, notes: NOTES.slice() }
+      }));
+    } catch (e) {}
   }
   function refreshAll() {
     document.querySelectorAll('[data-jn-card]').forEach(function (b) { setBtn(b, notesFor(b.getAttribute('data-jn-card')).length); });
     activeCards().forEach(function (c) { updateStrip(c, c.getAttribute('data-note-card')); });
     if (current) renderList();
+    emitChange();
   }
 
   // --- шторка / поповер
@@ -206,7 +222,7 @@
     box.className = 'jn-list';
     ns.forEach(function (n) {
       var it = el('div', 'jn-item');
-      var t = el('div', 'jn-item-t', n.text); t.setAttribute('data-ux-user-content', 'true');
+      var t = el('div', 'jn-item-t', noteDisplayText(n)); t.setAttribute('data-ux-user-content', 'true');
       var m = el('div', 'jn-item-m'); m.appendChild(el('span', '', fmtTime(n.created_at_msk)));
       var d = el('button', 'jn-del', 'Удалить'); d.type = 'button'; d.setAttribute('aria-label', 'Удалить пометку');
       d.addEventListener('click', function () { delNote(n, it); });
@@ -355,6 +371,45 @@
     });
   }
 
+  function submitDecision(opts) {
+    opts = opts || {};
+    var cardId = String(opts.cardId || opts.card_id || '').trim();
+    var decision = String(opts.decision || '').trim();
+    var decisionLabel = String(opts.decisionLabel || opts.decision_label || '').trim();
+    var text = String(opts.text || '').trim();
+    if (!cardId || !decision) {
+      return Promise.resolve({ kind: 'rejected', status: 400, json: null, error: 'bad_decision', message: REJECT_TEXT.bad_decision });
+    }
+    if (!getKey()) {
+      return Promise.resolve({ kind: 'auth', status: 401, json: null, error: 'key_required', message: 'Нужен ключ доступа.' });
+    }
+    var cardTitle = String(opts.cardTitle || opts.card_title || '').trim();
+    if (!cardTitle) {
+      var cardEl = document.querySelector('[data-note-card="' + cardId.replace(/"/g, '\\"') + '"]');
+      cardTitle = (cardEl && cardEl.getAttribute('data-note-title')) || cardId;
+    }
+    var cid = String(opts.clientNoteId || opts.client_note_id || '').trim() || uuid();
+    var payload = {
+      project: PROJECT,
+      card_id: cardId,
+      card_title: cardTitle,
+      decision: decision,
+      text: text,
+      page_url: location.origin + location.pathname,
+      client_note_id: cid
+    };
+    if (decisionLabel) payload.decision_label = decisionLabel;
+    return api('POST', '', payload).then(function (r) {
+      if (r.kind === 'ok' && r.json && r.json.note) {
+        if (!NOTES.some(function (n) { return n.id === r.json.note.id; })) NOTES.push(r.json.note);
+        refreshAll();
+        return { kind: 'ok', status: r.status, json: r.json, note: r.json.note, error: '', message: '' };
+      }
+      if (r.kind === 'auth') lsDel(KEY_LS);
+      return { kind: r.kind, status: r.status, json: r.json, note: null, error: r.error, message: failText(r, 'Комментарий сохранён.') };
+    });
+  }
+
   function init() {
     var st = document.createElement('style'); st.id = 'jarvis-notes-style'; st.textContent = CSS; document.head.appendChild(st);
     activeCards().forEach(mountCard);
@@ -364,6 +419,13 @@
     mo.observe(document.body, { childList: true, subtree: true });
     loadNotes();
   }
-  window.__jarvisNotes = { reload: loadNotes, version: '1.2' };
+  window.__jarvisNotes = {
+    version: '1.3',
+    reload: loadNotes,
+    hasKey: function () { return !!getKey(); },
+    getNotes: function (cardId) { return (cardId ? notesFor(cardId) : NOTES).slice(); },
+    submitDecision: submitDecision,
+    openForCard: function (cardId, title, anchor) { openSheet(cardId, title || cardId, anchor || null); }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
