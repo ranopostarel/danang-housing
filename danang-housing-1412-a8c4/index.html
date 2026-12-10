@@ -1303,18 +1303,6 @@
 
   /* Decision filter & quick 1-tap decision controls (Etalon #1 / 3up places style) */
   .dot-dec { background: var(--ac); }
-  .chip-decision {
-    border: 1px solid rgba(10, 122, 255, .28);
-    background: rgba(10, 122, 255, .09);
-    color: var(--tx);
-    font-weight: 600;
-  }
-  .chip-decision:hover { background: rgba(10, 122, 255, .15); }
-  .chip-decision.is-on {
-    background: var(--tx);
-    border-color: var(--tx);
-    color: #fff;
-  }
   .chip-decision.is-on .dot-dec { background: #fff; }
   .list-quick-bar {
     display: flex;
@@ -1327,17 +1315,13 @@
     min-height: 40px;
     padding: 0 13px;
     font-size: 13.5px;
-    background: var(--sf);
-    box-shadow: 0 1px 2px rgba(20, 20, 30, .06);
-  }
-  .list-quick-bar .chip-decision {
-    background: rgba(10, 122, 255, .10);
-    border: 1px solid rgba(10, 122, 255, .30);
+    background: var(--fill);
+    border: 0;
     box-shadow: none;
   }
+  .list-quick-bar .chip:hover { background: var(--fill2); }
   .list-quick-bar .chip.is-on {
     background: var(--tx);
-    border-color: var(--tx);
     color: #fff;
   }
   .dec-slot:empty { display: none; }
@@ -1388,21 +1372,21 @@
     gap: 6px;
     min-height: 40px;
     padding: 0 10px;
-    border: 1px solid var(--line);
+    border: 0;
     border-radius: var(--r-ctl);
     background: var(--fill);
     color: var(--tx);
     font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     text-align: center;
-    transition: background .12s ease, color .12s ease, border-color .12s ease;
+    transition: background .12s ease, color .12s ease;
   }
   .dec-btn:hover:not(:disabled) { background: var(--fill2); }
-  .dec-btn:disabled { opacity: 1; color: var(--mut); cursor: default; }
+  .dec-btn:disabled { opacity: 1; color: var(--tx2); cursor: default; }
   .dec-btn.is-picked {
     background: var(--tx);
-    border-color: var(--tx);
     color: #fff;
   }
   .dec-btn.is-picked .dot { background: #fff !important; }
@@ -1420,9 +1404,13 @@
     line-height: 1.3;
     outline: none;
   }
-  .dec-input::placeholder { color: var(--mut); font-size: 13.5px; }
+  .dec-input::placeholder { color: var(--tx2); font-size: 13.5px; }
   .dec-input:focus { border-color: var(--ac); background: var(--sf); }
   .dec-msg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
     margin-top: 6px;
     font-size: 12.5px;
     line-height: 1.35;
@@ -1432,24 +1420,27 @@
   .dec-msg.is-err { color: var(--bad); }
   .dec-msg.is-ok { color: var(--ok); font-weight: 500; }
   .dec-retry {
-    margin-left: 6px;
-    padding: 4px 8px;
-    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    min-height: 40px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--r-ctl);
     background: var(--fill);
-    color: var(--ac);
-    font-size: 12.5px;
+    color: var(--tx);
+    font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
+    transition: background .12s ease;
   }
-  .lcard.has-decision {
-    box-shadow: 0 0 0 1px rgba(26, 127, 67, .26), 0 1px 2px rgba(20, 20, 30, .05);
-  }
+  .dec-retry:hover { background: var(--fill2); }
   @media (max-width: 860px) {
     .list-quick-bar .chip { min-height: 44px; }
     .dec-btn { min-height: 44px; font-size: 13.5px; }
     .dec-input { min-height: 44px; }
+    .dec-retry { min-height: 44px; }
   }
 </style>
 </head>
@@ -2317,10 +2308,10 @@
     b.onclick = toggleFilters;
   });
 
-  // --- Quick 1-tap Decisions Controller (bridges into existing jarvis-notes API -> topic 27558)
+  // --- Quick 1-tap Decisions Controller (single source of truth via window.jarvisNotes)
   const DECISION_OPTS = [
     { code: 'view', label: 'На просмотр', dot: 'var(--ac)' },
-    { code: 'shortlist', label: 'В шортлист', dot: 'var(--ok)' },
+    { code: 'shortlist', label: 'В шортлист', dot: 'var(--warn)' },
     { code: 'take', label: 'Беру', dot: 'var(--ok)' },
     { code: 'reject', label: 'Отказ', dot: 'var(--bad)' },
   ];
@@ -2330,29 +2321,20 @@
     'беру': 'take',
     'отказ': 'reject',
   };
-  const DEC_LS_KEY = 'danang_housing_decisions_v1';
+  const DEC_CODE_TO_LABEL = {
+    view: 'На просмотр',
+    shortlist: 'В шортлист',
+    take: 'Беру',
+    reject: 'Отказ',
+  };
   const decDrafts = {};
   const decPending = {};
   const decStatusMsg = {};
+  const decPendingCid = {};
   let decisionsMap = {};
-  try {
-    const rawDec = localStorage.getItem(DEC_LS_KEY);
-    if (rawDec) decisionsMap = JSON.parse(rawDec) || {};
-  } catch (e) {}
 
-  function saveDecisionsLocal() {
-    try { localStorage.setItem(DEC_LS_KEY, JSON.stringify(decisionsMap)); } catch (e) {}
-  }
-  function getNotesConfig() {
-    const sc = document.querySelector('script[data-project][src*="jarvis-notes"]');
-    if (!sc) return { project: 'danang-housing-1412', api: '' };
-    return {
-      project: sc.getAttribute('data-project') || 'danang-housing-1412',
-      api: (sc.getAttribute('data-api-base') || '').replace(/\/+$/, ''),
-    };
-  }
-  function getNotesKey(project) {
-    try { return localStorage.getItem('jarvis_notes_key:' + project) || ''; } catch (e) { return ''; }
+  function getNotesApi() {
+    return window.jarvisNotes || window.__jarvisNotes || null;
   }
   function makeDecUuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -2365,12 +2347,52 @@
     const code = DEC_LABEL_TO_CODE[label.toLowerCase()] || 'custom';
     return { code, label, comment: (m[2] || '').trim() };
   }
+  function fmtMskBadge(raw) {
+    const m = /^(\d\d)\.(\d\d) (\d\d:\d\d)/.exec(String(raw || ''));
+    return m ? (m[1] + '.' + m[2] + ' · ' + m[3] + ' МСК') : '';
+  }
   function fmtNowMskShort() {
     try {
       return new Intl.DateTimeFormat('ru-RU', {
         timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
-      }).format(new Date()).replace(',', ' ·');
+      }).format(new Date()).replace(',', ' ·') + ' МСК';
     } catch (e) { return ''; }
+  }
+  function extractDecisionFromNote(n) {
+    if (!n || !n.card_id || !bySlug[n.card_id]) return null;
+    const parsed = parseDecisionNote(n.text);
+    const rawCode = String(n.decision || '').trim().toLowerCase();
+    const rawLabel = String(n.decision_label || '').trim();
+    if (rawCode) {
+      const label = rawLabel || DEC_CODE_TO_LABEL[rawCode] || (parsed && parsed.label) || rawCode;
+      const comment = parsed ? parsed.comment : String(n.text || '').trim();
+      return {
+        code: rawCode,
+        label,
+        comment,
+        ts: fmtMskBadge(n.created_at_msk) || fmtNowMskShort(),
+        note_id: n.id,
+      };
+    }
+    if (!parsed) return null;
+    return {
+      code: parsed.code,
+      label: parsed.label,
+      comment: parsed.comment,
+      ts: fmtMskBadge(n.created_at_msk) || fmtNowMskShort(),
+      note_id: n.id,
+    };
+  }
+  function rebuildDecisionsFromNotes(notes) {
+    const next = {};
+    if (Array.isArray(notes)) {
+      notes.forEach(n => {
+        const entry = extractDecisionFromNote(n);
+        if (entry) next[n.card_id] = entry;
+      });
+    }
+    decisionsMap = next;
+    renderAllDecisionSlots();
   }
   function renderDecisionSlot(slot) {
     const slug = slot.dataset.decSlot;
@@ -2400,11 +2422,11 @@
     if (stInfo && stInfo.text) {
       const cls = stInfo.err ? 'dec-msg is-err' : (stInfo.ok ? 'dec-msg is-ok' : 'dec-msg');
       const role = stInfo.err ? 'alert' : 'status';
-      msgHtml = '<div class="' + cls + '" role="' + role + '">' + esc(stInfo.text)
+      msgHtml = '<div class="' + cls + '" role="' + role + '"><span>' + esc(stInfo.text) + '</span>'
         + (stInfo.retryCode ? '<button class="dec-retry" type="button" data-dec-retry="' + esc(slug) + '" data-dec-code="' + esc(stInfo.retryCode) + '" data-dec-label="' + esc(stInfo.retryLabel || '') + '">Повторить</button>' : '')
         + '</div>';
     } else if (picked && picked.comment) {
-      msgHtml = '<div class="dec-msg" role="status">Коммент: ' + esc(picked.comment) + '</div>';
+      msgHtml = '<div class="dec-msg" role="status">Комментарий: ' + esc(picked.comment) + '</div>';
     } else {
       msgHtml = '<div class="dec-msg" role="status"></div>';
     }
@@ -2413,7 +2435,7 @@
       + '<div class="dec-btns">' + btnsHtml + '</div>'
       + '<input class="dec-input" type="text" maxlength="400" data-dec-input="' + esc(slug) + '"'
       + ' value="' + esc(draftVal) + '"'
-      + ' placeholder="Короткий коммент (необязательно)" aria-label="Комментарий к решению"'
+      + ' placeholder="Короткий комментарий (необязательно)" aria-label="Комментарий к решению"'
       + (busy ? ' disabled' : '') + '>'
       + msgHtml;
     const card = slot.closest('.lcard');
@@ -2429,122 +2451,62 @@
   function renderAllDecisionSlots() {
     document.querySelectorAll('[data-dec-slot]').forEach(renderDecisionSlot);
   }
-  function openNotesForKey(slug, textPayload, triggerEl) {
-    const cfg = getNotesConfig();
-    try { localStorage.setItem('jarvis_notes_draft:' + cfg.project + ':' + slug, textPayload); } catch (e) {}
-    const scope = (triggerEl && triggerEl.closest('[data-note-card]')) || document.querySelector('[data-note-card="' + slug + '"]');
-    const noteBtn = scope && scope.querySelector('.jn-card-btn');
-    if (noteBtn) noteBtn.click();
-  }
   function submitDecision(slug, code, label, triggerEl) {
     const it = bySlug[slug];
     if (!it || decPending[slug]) return;
+    const notesApi = getNotesApi();
     const comment = String(decDrafts[slug] || '').trim();
     const payloadText = '[РЕШЕНИЕ: ' + label + ']' + (comment ? ' — ' + comment : '');
-    const cfg = getNotesConfig();
-    const key = getNotesKey(cfg.project);
-    if (!key || !cfg.api) {
-      decStatusMsg[slug] = { text: 'Нужен ключ заметок — открыла окно ввода, решение уже подставлено.', err: false };
+    const cardTitle = '#' + it.num + ' · ' + it.name;
+    if (!notesApi || typeof notesApi.submitDecision !== 'function') {
+      decStatusMsg[slug] = { text: 'Модуль пометок ещё загружается — попробуйте снова.', err: true, retryCode: code, retryLabel: label };
       renderDecisionSlotsFor(slug);
-      openNotesForKey(slug, payloadText, triggerEl);
       return;
     }
-    const cidKey = 'housing_dec_cid:' + slug + ':' + code;
-    let cid = '';
-    try { cid = localStorage.getItem(cidKey) || ''; } catch (e) {}
-    if (!cid) {
-      cid = makeDecUuid();
-      try { localStorage.setItem(cidKey, cid); } catch (e) {}
+    if (!notesApi.hasKey()) {
+      decStatusMsg[slug] = { text: 'Нужен ключ пометок — открыла окно ввода, решение уже подставлено.', err: false };
+      renderDecisionSlotsFor(slug);
+      notesApi.openForCard(slug, cardTitle, triggerEl, payloadText);
+      return;
     }
+    const cidKey = slug + ':' + code;
+    if (!decPendingCid[cidKey]) decPendingCid[cidKey] = makeDecUuid();
     decPending[slug] = true;
     decStatusMsg[slug] = { text: 'Отправляю решение «' + label + '» в Жильё…', err: false };
     renderDecisionSlotsFor(slug);
-    const body = {
-      project: cfg.project,
-      card_id: slug,
-      card_title: '#' + it.num + ' · ' + it.name,
-      text: payloadText,
-      page_url: location.origin + location.pathname,
-      client_note_id: cid,
-    };
-    fetch(cfg.api + '/api/subproject-notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Notes-Key': key },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(5000),
-      cache: 'no-store',
-    }).then(r => r.text().then(t => {
-      let j = null; try { j = JSON.parse(t); } catch (e) {}
-      return { status: r.status, ok: !!(j && j.ok && r.status >= 200 && r.status < 300), json: j };
-    }), e => {
-      const isTimeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
-      return { status: 0, ok: false, timeout: isTimeout, json: null };
+    notesApi.submitDecision({
+      cardId: slug,
+      cardTitle: cardTitle,
+      decision: code,
+      decisionLabel: label,
+      text: comment,
+      clientNoteId: decPendingCid[cidKey],
     }).then(res => {
       decPending[slug] = false;
-      if (res.ok && res.json && res.json.note) {
-        try { localStorage.removeItem(cidKey); } catch (e) {}
+      if (res && res.kind === 'ok' && res.note) {
+        delete decPendingCid[cidKey];
         decDrafts[slug] = '';
-        decisionsMap[slug] = {
-          code,
-          label,
-          comment,
-          ts: fmtNowMskShort(),
-          note_id: res.json.note.id,
-        };
-        saveDecisionsLocal();
         decStatusMsg[slug] = { text: 'Отправлено в Жильё: ' + label, ok: true };
-        renderDecisionSlotsFor(slug);
-        if (window.__jarvisNotes && typeof window.__jarvisNotes.reload === 'function') {
-          window.__jarvisNotes.reload();
-        }
+        rebuildDecisionsFromNotes(notesApi.getNotes());
         return;
       }
-      if (res.status === 401 || res.status === 403) {
-        try { localStorage.removeItem('jarvis_notes_key:' + cfg.project); } catch (e) {}
-        decStatusMsg[slug] = { text: 'Ключ не подошёл — откройте пометку, чтобы ввести ключ заново.', err: true };
+      if (res && res.kind === 'auth') {
+        decStatusMsg[slug] = { text: 'Ключ не подошёл — открыла окно пометок, чтобы ввести ключ заново.', err: true };
         renderDecisionSlotsFor(slug);
-        openNotesForKey(slug, payloadText, triggerEl);
+        notesApi.openForCard(slug, cardTitle, triggerEl, payloadText);
         return;
       }
-      const errTxt = res.timeout
-        ? 'Сервер не ответил за 5 секунд. Комментарий сохранён.'
-        : (res.status ? 'Сбой отправки (ошибка ' + res.status + '). Комментарий сохранён.' : 'Нет связи с сервером. Комментарий сохранён.');
+      const errTxt = (res && res.message) || 'Сбой отправки. Комментарий сохранён.';
       decStatusMsg[slug] = { text: errTxt, err: true, retryCode: code, retryLabel: label };
       renderDecisionSlotsFor(slug);
     });
   }
-  function syncDecisionsFromNotesServer() {
-    const cfg = getNotesConfig();
-    const key = getNotesKey(cfg.project);
-    if (!key || !cfg.api) return;
-    fetch(cfg.api + '/api/subproject-notes?project=' + encodeURIComponent(cfg.project), {
-      method: 'GET',
-      headers: { 'X-Notes-Key': key },
-      signal: AbortSignal.timeout(5000),
-      cache: 'no-store',
-    }).then(r => r.ok ? r.json() : null, () => null).then(j => {
-      if (!j || !j.ok || !Array.isArray(j.notes)) return;
-      let changed = false;
-      j.notes.forEach(n => {
-        const parsed = parseDecisionNote(n.text);
-        if (!parsed || !n.card_id || !bySlug[n.card_id]) return;
-        const m = /^(\d\d)\.(\d\d) (\d\d:\d\d)/.exec(n.created_at_msk || '');
-        const ts = m ? (m[1] + '.' + m[2] + ' · ' + m[3]) : '';
-        decisionsMap[n.card_id] = {
-          code: parsed.code,
-          label: parsed.label,
-          comment: parsed.comment,
-          ts,
-          note_id: n.id,
-        };
-        changed = true;
-      });
-      if (changed) {
-        saveDecisionsLocal();
-        renderAllDecisionSlots();
-      }
-    });
-  }
+  window.addEventListener('jarvis-notes:change', ev => {
+    const notes = (ev && ev.detail && Array.isArray(ev.detail.notes))
+      ? ev.detail.notes
+      : (getNotesApi() ? getNotesApi().getNotes() : []);
+    rebuildDecisionsFromNotes(notes);
+  });
   document.addEventListener('input', e => {
     const inp = e.target.closest && e.target.closest('[data-dec-input]');
     if (!inp) return;
@@ -2570,7 +2532,10 @@
     }
   });
   renderAllDecisionSlots();
-  syncDecisionsFromNotesServer();
+  document.addEventListener('DOMContentLoaded', () => {
+    const api = getNotesApi();
+    if (api) rebuildDecisionsFromNotes(api.getNotes());
+  });
 
   // Initial state: Desktop -> Map + #28 ths302 open on right (exact 3up-places); Mobile -> List funnel
   if (isMobile()) {

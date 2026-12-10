@@ -405,7 +405,7 @@
         refreshAll();
         return { kind: 'ok', status: r.status, json: r.json, note: r.json.note, error: '', message: '' };
       }
-      if (r.kind === 'auth') lsDel(KEY_LS);
+      if (r.kind === 'auth') { lsDel(KEY_LS); NOTES = []; refreshAll(); }
       return { kind: r.kind, status: r.status, json: r.json, note: null, error: r.error, message: failText(r, 'Комментарий сохранён.') };
     });
   }
@@ -419,13 +419,18 @@
     mo.observe(document.body, { childList: true, subtree: true });
     loadNotes();
   }
-  window.__jarvisNotes = {
+  var PUBLIC_API = {
     version: '1.3',
     reload: loadNotes,
     hasKey: function () { return !!getKey(); },
     getNotes: function (cardId) { return (cardId ? notesFor(cardId) : NOTES).slice(); },
     submitDecision: submitDecision,
-    openForCard: function (cardId, title, anchor) { openSheet(cardId, title || cardId, anchor || null); }
+    openForCard: function (cardId, title, anchor, draftText) {
+      if (draftText && String(draftText).trim()) lsSet(DRAFT_LS(cardId), String(draftText).trim());
+      openSheet(cardId, title || cardId, anchor || null);
+    }
   };
+  window.__jarvisNotes = PUBLIC_API;
+  window.jarvisNotes = PUBLIC_API;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
