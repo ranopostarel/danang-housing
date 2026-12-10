@@ -692,6 +692,25 @@
     background: var(--tx);
     color: #fff;
   }
+  .ms-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    margin-left: 5px;
+    border-radius: 999px;
+    background: rgba(118, 118, 128, .16);
+    color: var(--tx2);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .ms-btn.is-on .ms-cnt {
+    background: rgba(255, 255, 255, .22);
+    color: #fff;
+  }
 
   /* List View (4-stage Decision Funnel — native window scroll for iOS & zero overlap) */
   .list-overlay {
@@ -712,6 +731,268 @@
     body.view-list.inspector-open .lgrid {
       grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
     }
+  }
+
+  /* Viewing Schedule Overlay ("Просмотры") */
+  .schedule-overlay {
+    position: relative;
+    z-index: 15;
+    min-height: 100dvh;
+    background: var(--bg);
+    padding: calc(20px + var(--sat)) 16px calc(124px + var(--sab));
+    display: none;
+  }
+  body.view-schedule .schedule-overlay { display: block; }
+  body.view-schedule #map { visibility: hidden; pointer-events: none; }
+  body.view-schedule .lp { display: none; }
+  @media (min-width: 1120px) {
+    body.view-schedule.inspector-open .schedule-overlay {
+      padding-right: calc(var(--rpw) + var(--gap) * 2 + 12px);
+    }
+  }
+  .vs-wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .vs-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .vs-head h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--tx);
+    line-height: 1.15;
+  }
+  .vs-sub {
+    font-size: 13px;
+    color: var(--mut);
+    margin-top: 4px;
+  }
+  .vs-days {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .vs-day {
+    background: var(--sf);
+    border-radius: var(--r-panel);
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(20, 20, 30, .05);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vs-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .vs-day-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vs-rel {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tx);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .vs-day-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tx);
+  }
+  .vs-day-cnt {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--tx2);
+    background: var(--fill);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .vs-day-meta {
+    font-size: 12.5px;
+    color: var(--tx2);
+    line-height: 1.4;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .vs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .vs-row {
+    display: grid;
+    grid-template-columns: 96px 64px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+    padding: 12px;
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    background: var(--sf);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .vs-row:not(:has(.vs-thumb)) {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .vs-row.is-clickable { cursor: pointer; }
+  .vs-row.is-clickable:hover {
+    border-color: rgba(10, 122, 255, .36);
+    box-shadow: 0 2px 10px rgba(20, 20, 30, .06);
+  }
+  .vs-row.is-cancelled {
+    opacity: .56;
+    background: var(--bg);
+  }
+  .vs-row.is-cancelled .vs-title {
+    text-decoration: line-through;
+  }
+  .vs-time-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 1px;
+  }
+  .vs-time {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .vs-st {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .vs-st-ok { background: var(--ok-bg); color: var(--ok); }
+  .vs-st-warn { background: var(--warn-bg); color: var(--warn); }
+  .vs-st-cond { background: var(--fill); color: var(--tx2); }
+  .vs-st-bad { background: var(--bad-bg); color: var(--bad); }
+  .vs-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--fill);
+    flex-shrink: 0;
+  }
+  .vs-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .vs-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .vs-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--tx);
+    line-height: 1.25;
+  }
+  .vs-addr {
+    font-size: 13px;
+    color: var(--tx2);
+    line-height: 1.35;
+  }
+  .vs-price {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--tx);
+    margin-top: 1px;
+  }
+  .vs-note {
+    font-size: 12.5px;
+    color: var(--mut);
+    line-height: 1.35;
+  }
+  .vs-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 7px;
+  }
+  .vs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: 0;
+  }
+  .vs-btn-card {
+    background: var(--fill);
+    color: var(--tx);
+  }
+  .vs-btn-card:hover { background: var(--fill2); }
+  .vs-btn-map {
+    background: rgba(10, 122, 255, .11);
+    color: var(--ac);
+  }
+  .vs-btn-map:hover { background: rgba(10, 122, 255, .18); }
+  .vs-day-empty, .vs-empty {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--tx2);
+    font-size: 13.5px;
+    text-align: center;
+  }
+  .vs-empty-t { font-size: 15px; font-weight: 700; color: var(--tx); margin-bottom: 4px; }
+  .vs-past {
+    margin-top: 4px;
+  }
+  .vs-past-sum {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    color: var(--tx2);
+    font-size: 13.5px;
+    font-weight: 600;
+    list-style: none;
+  }
+  .vs-past-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+    opacity: .78;
   }
   .list-wrap {
     max-width: 920px;
@@ -1173,7 +1454,23 @@
     .chip { min-height: 40px; padding: 0 12px; }
     .rchip { min-height: 40px; padding: 0 11px; }
     .rmore { min-height: 40px; padding: 0 10px; }
-    .ms-btn { min-height: 40px; }
+    .ms-btn { min-height: 40px; padding: 0 13px; font-size: 13.5px; white-space: nowrap; }
+    .schedule-overlay {
+      padding: calc(14px + var(--sat)) 14px calc(128px + var(--sab));
+    }
+    .vs-head h1 { font-size: 21px; }
+    .vs-day { padding: 14px; }
+    .vs-row {
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 10px;
+      padding: 11px;
+    }
+    .vs-row:has(.vs-thumb) {
+      grid-template-columns: 74px 52px minmax(0, 1fr);
+    }
+    .vs-time { font-size: 16px; }
+    .vs-thumb { width: 52px; height: 52px; }
+    .vs-btn { min-height: 40px; padding: 0 13px; }
     .lp-foot-link { min-height: 40px; }
     .lp-empty-btn { min-height: 40px; }
     .list-empty-btn { min-height: 44px; }
@@ -1460,7 +1757,7 @@
       <div class="lp-head">
         <div>
           <div class="lp-brand">Дананг · Жильё</div>
-          <div class="lp-date">Обновлено 10.12, 08:43 МСК</div>
+          <div class="lp-date">Обновлено 10.12, 08:55 МСК</div>
         </div>
         <div class="lp-head-acts">
           <div data-note-page-slot></div>
@@ -1544,7 +1841,7 @@
       <div class="mob-top">
         <div>
           <h1 class="mob-title">Дананг · Жильё</h1>
-          <div class="mob-sub">Обновлено 10.12, 08:43 МСК · 1 ждут решения · 10 к просмотру</div>
+          <div class="mob-sub">Обновлено 10.12, 08:55 МСК · 1 ждут решения · 10 к просмотру</div>
         </div>
         <button class="mob-filter-btn" type="button" data-open-filters>Фильтры</button>
       </div>
@@ -1585,10 +1882,27 @@
     </div>
   </main>
 
-  <!-- Floating Bottom-Center Switcher: Карта | Список -->
+  <!-- Viewing Schedule Overlay ("Просмотры") -->
+  <main class="schedule-overlay" id="scheduleOverlay" aria-label="Расписание просмотров">
+    <div class="vs-wrap">
+      <div class="vs-head">
+        <div>
+          <h1>Просмотры</h1>
+          <div class="vs-sub">Время местное · Дананг (МСК+4) · обновлено 10.12, 08:55 МСК</div>
+        </div>
+      </div>
+      <div class="vs-days" id="vsUpcomingDays">
+        <section class="vs-day" data-vs-date="2026-12-10"><div class="vs-day-head"><div class="vs-day-title-wrap"><span class="vs-rel" data-vs-rel>Сегодня</span><h2 class="vs-day-title">Чт, 10 декабря</h2></div><span class="vs-day-cnt">4 подтвержд. · 2 ждём</span></div><div class="vs-day-meta">Окно 09:30–17:00 · Восстановление после стоматолога, Grab, компактный маршрут; не слать подтверждения выезда агентам до решения Кости</div><div class="vs-list"><article class="vs-row is-clickable" data-vs-slug="wa-nhi-dong-da-11m"><div class="vs-time-col"><div class="vs-time">10:30</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/wa-nhi-dong-da-11m/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">1BR · Đống Đa, Hải Châu (Elain / Nhi)</div><div class="vs-addr">Đống Đa, Hải Châu</div><div class="vs-price">12,2 + залог 5,5 = 17,7 млн ₫ (59 000 ₽ · $673)</div><div class="vs-note">11M + комм., залог 50% · проверить стол под 27&quot; монитор и свет</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-nhi-dong-da-11m">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.0778,108.2155" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="airbnb-kata-han-river"><div class="vs-time-col"><div class="vs-time">11:30</div><span class="vs-st vs-st-warn">Ждём время</span></div><div class="vs-thumb"><img src="photos/airbnb-kata-han-river/04.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">Kata Home · 20/1 Trần Quý Cáp</div><div class="vs-addr">20/1 Trần Quý Cáp, Hải Châu</div><div class="vs-price">12 + залог 5,5 = 17,5 млн ₫ (58 300 ₽ · $665)</div><div class="vs-note">Запрошен перенос с 11:30 на 13:00 (запас 12:30/13:15 или ПТ &gt;14:00)</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="airbnb-kata-han-river">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.081329,108.220891" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="baliza-tht42"><div class="vs-time-col"><div class="vs-time">14:00</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/baliza-tht42/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">BalizaHome THT402 · 91 Tô Hiến Thành</div><div class="vs-addr">91 Tô Hiến Thành, Sơn Trà</div><div class="vs-price">11,5 млн ₫ (38 300 ₽ · $437) · залог 0</div><div class="vs-note">11,5M all-in · залог 0% · подтверждено</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="baliza-tht42">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=91+To+Hien+Thanh+Da+Nang" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="wa-21-an-thuong-4"><div class="vs-time-col"><div class="vs-time">15:00</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/wa-21-an-thuong-4/in_01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">21 An Thượng 4 · Студия</div><div class="vs-addr">21 An Thượng 4, Mỹ An</div><div class="vs-price">12 + залог 5,25 = 17,25 млн ₫ (57 500 ₽ · $656)</div><div class="vs-note">10,5M (~12M all-in) · залог 50% · подтверждено</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-21-an-thuong-4">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.047416,108.240674" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="donna_anhduc_10m"><div class="vs-time-col"><div class="vs-time">16:00</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/donna_anhduc_10m/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">Anh Đức 1BR с бассейном и двориком (Donna)</div><div class="vs-addr">Đường Anh Đức, Ngũ Hành Sơn</div><div class="vs-price">11,5 + залог 10 = 21,5 млн ₫ (71 600 ₽ · $817)</div><div class="vs-note">10M (~11,5M all-in) · подтверждено сразу после 21 An Thượng 4</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="donna_anhduc_10m">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.006660,108.246177" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="wa-rentnhanh-bds2572"><div class="vs-time-col"><div class="vs-time">17:00</div><span class="vs-st vs-st-cond">Условный</span></div><div class="vs-thumb"><img src="photos/wa-rentnhanh-bds2572/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">P.503 Nguyễn Hữu Hào · RentNhanh</div><div class="vs-addr">Nguyễn Hữu Hào, Ngũ Hành Sơn</div><div class="vs-price">11,3 + залог 10 = 21,3 млн ₫ (71 000 ₽ · $810)</div><div class="vs-note">Условный слот: ждём точный адрес и залог 0–50%</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-rentnhanh-bds2572">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.0325,108.2480" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-cancelled" data-vs-slug="wa-bliss-hsuites-159m"><div class="vs-time-col"><div class="vs-time">13:00</div><span class="vs-st vs-st-bad">Отменён</span></div><div class="vs-thumb"><img src="photos/wa-bliss-hsuites-159m/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">Bliss / Hsuites (1BR)</div><div class="vs-addr">19 Hải Triều, Khuê Mỹ</div><div class="vs-price">16 + залог 7,95 = 23,95 млн ₫ (79 800 ₽ · $911)</div><div class="vs-note">Отменён: квартира сдана 09.12</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-bliss-hsuites-159m">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.0389,108.2485" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article></div></section><section class="vs-day" data-vs-date="2026-12-11"><div class="vs-day-head"><div class="vs-day-title-wrap"><span class="vs-rel" data-vs-rel>Завтра</span><h2 class="vs-day-title">Пт, 11 декабря</h2></div><span class="vs-day-cnt">2 подтвержд. · 1 ждём</span></div><div class="vs-day-meta">Окно 11:00–16:00 · Вечер не грузить — выезд на визаран BestBus 12.12 в 01:45</div><div class="vs-list"><article class="vs-row is-clickable" data-vs-slug="baliza-ths302"><div class="vs-time-col"><div class="vs-time">12:00</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/baliza-ths302/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">BalizaHome THS302 · 35 Trường Hán Siêu</div><div class="vs-addr">35 Trường Hán Siêu, Sơn Trà</div><div class="vs-price">12,5 млн ₫ (41 600 ₽ · $475) · залог 0</div><div class="vs-note">12,5M all-in · залог 0% · подтверждено</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="baliza-ths302">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.077840,108.234260" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="wa-brio-network-3"><div class="vs-time-col"><div class="vs-time">13:00</div><span class="vs-st vs-st-ok">Подтверждён</span></div><div class="vs-thumb"><img src="photos/wa-brio-network-3/in_01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">BRIO · 16–18 An Thượng 3</div><div class="vs-addr">16–18 An Thượng 3, Mỹ An</div><div class="vs-price">~15 млн ₫ (50 000 ₽ · $570) · залог уточняем (0–50%)</div><div class="vs-note">~14M all-in · залог 50% · подтверждено</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-brio-network-3">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16+An+Thuong+3+Da+Nang" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article><article class="vs-row is-clickable" data-vs-slug="wa-saron-doan-khue"><div class="vs-time-col"><div class="vs-time">14:00–16:00</div><span class="vs-st vs-st-warn">Ждём время</span></div><div class="vs-thumb"><img src="photos/wa-saron-doan-khue/01.jpg" alt="" loading="lazy"></div><div class="vs-body"><div class="vs-title">Doan Khue / Khuê Bắc 1 (Saron)</div><div class="vs-addr">Đoàn Khuê / Khuê Bắc 1, Ngũ Hành Sơn</div><div class="vs-price">~12 млн ₫ (40 000 ₽ · $456) · залог уточняем (0–50%)</div><div class="vs-note">Запрошено окно 14:00–16:00 · залог 50% ОК</div><div class="vs-acts"><button class="vs-btn vs-btn-card" type="button" data-vs-open="wa-saron-doan-khue">Карточка</button><a class="vs-btn vs-btn-map" href="https://www.google.com/maps/search/?api=1&amp;query=16.034800,108.241200" target="_blank" rel="noopener noreferrer">Карта</a></div></div></article></div></section>
+      </div>
+      <details class="vs-past" id="vsPastDetails"><summary class="vs-past-sum">Прошедшие дни (1) ▾</summary><div class="vs-past-body" id="vsPastBody"><section class="vs-day" data-vs-date="2026-12-09"><div class="vs-day-head"><div class="vs-day-title-wrap"><span class="vs-rel" data-vs-rel hidden></span><h2 class="vs-day-title">Ср, 9 декабря</h2></div><span class="vs-day-cnt">0 просмотров на 09.12 (05 An Thuong 39 и StayDN не ответили; оба перевед</span></div><div class="vs-day-meta">Окно 10:00–12:30 · 13:30 ORIENT Dental — удаление 2 зубов мудрости, после 12:30 просмотры запрещены</div><div class="vs-day-empty">0 просмотров на 09.12 (05 An Thuong 39 и StayDN не ответили; оба переведены на фоллоуап/ПТ 11.12; слот Saron 14:30 отклонён из-за ORIENT Dental 13:30)</div></section></div></details>
+    </div>
+  </main>
+
+  <!-- Floating Bottom-Center Switcher: Карта | Список | Просмотры -->
   <div class="mode-switch" role="tablist" aria-label="Режим просмотра">
     <button class="ms-btn is-on" type="button" role="tab" id="btnViewMap" aria-selected="true">Карта</button>
     <button class="ms-btn" type="button" role="tab" id="btnViewList" aria-selected="false">Список</button>
+    <button class="ms-btn" type="button" role="tab" id="btnViewSchedule" aria-selected="false">Просмотры <span class="ms-cnt">9</span></button>
   </div>
 
   <!-- Lightbox -->
@@ -1687,6 +2001,7 @@
   const isMobile = () => window.matchMedia('(max-width: 860px)').matches;
   const mapEl = document.getElementById('map');
   const listOverlay = document.getElementById('listOverlay');
+  const scheduleOverlay = document.getElementById('scheduleOverlay');
   const leftPanel = document.getElementById('leftPanel');
   const lpBackdrop = document.getElementById('lpBackdrop');
   const lpCloseBtn = document.getElementById('lpCloseBtn');
@@ -1697,6 +2012,7 @@
   const lbStage = lightboxEl && lightboxEl.querySelector('.lb-stage');
   const btnViewMap = document.getElementById('btnViewMap');
   const btnViewList = document.getElementById('btnViewList');
+  const btnViewSchedule = document.getElementById('btnViewSchedule');
   const searchInput = document.getElementById('searchInput');
   const lpMeta = document.getElementById('lpMeta');
   const lpEmpty = document.getElementById('lpEmpty');
@@ -1707,6 +2023,7 @@
   let modalLocked = false;
   let savedScrollY = 0;
   let savedListScrollTop = 0;
+  let savedScheduleScrollTop = 0;
 
   function syncLayerState() {
     const isLbOpen = !!(lightboxEl && lightboxEl.classList.contains('is-open'));
@@ -1717,6 +2034,7 @@
     if (needLock && !modalLocked) {
       savedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
       savedListScrollTop = listOverlay ? listOverlay.scrollTop : 0;
+      savedScheduleScrollTop = scheduleOverlay ? scheduleOverlay.scrollTop : 0;
       document.body.classList.add('is-modal-open');
       document.body.style.top = (-savedScrollY) + 'px';
       modalLocked = true;
@@ -1726,11 +2044,13 @@
       modalLocked = false;
       window.scrollTo(0, savedScrollY);
       if (listOverlay) listOverlay.scrollTop = savedListScrollTop;
+      if (scheduleOverlay) scheduleOverlay.scrollTop = savedScheduleScrollTop;
     }
 
     if (lpBackdrop) lpBackdrop.classList.toggle('is-open', isFiltersOpen);
     if (mapEl) mapEl.inert = needLock;
     if (listOverlay) listOverlay.inert = needLock;
+    if (scheduleOverlay) scheduleOverlay.inert = needLock;
     if (modeSwitchEl) modeSwitchEl.inert = needLock;
     if (leftPanel) leftPanel.inert = isLbOpen || isDetailOpen;
     if (rightPanel) rightPanel.inert = isLbOpen;
@@ -2177,16 +2497,75 @@
 
   function setViewMode(mode) {
     const isList = mode === 'list';
+    const isSchedule = mode === 'schedule';
+    const isMap = !isList && !isSchedule;
     document.body.classList.toggle('view-list', isList);
-    btnViewMap.classList.toggle('is-on', !isList);
+    document.body.classList.toggle('view-schedule', isSchedule);
+    btnViewMap.classList.toggle('is-on', isMap);
     btnViewList.classList.toggle('is-on', isList);
-    btnViewMap.setAttribute('aria-selected', String(!isList));
+    if (btnViewSchedule) btnViewSchedule.classList.toggle('is-on', isSchedule);
+    btnViewMap.setAttribute('aria-selected', String(isMap));
     btnViewList.setAttribute('aria-selected', String(isList));
-    if (!isList && map) setTimeout(() => map.invalidateSize(), 60);
+    if (btnViewSchedule) btnViewSchedule.setAttribute('aria-selected', String(isSchedule));
+    if (isSchedule || isList) window.scrollTo(0, 0);
+    if (isMap && map) setTimeout(() => map.invalidateSize(), 60);
   }
 
   btnViewMap.onclick = () => setViewMode('map');
   btnViewList.onclick = () => setViewMode('list');
+  if (btnViewSchedule) btnViewSchedule.onclick = () => setViewMode('schedule');
+
+  if (scheduleOverlay) {
+    scheduleOverlay.addEventListener('click', e => {
+      if (e.target.closest && e.target.closest('a')) return;
+      const btn = e.target.closest && e.target.closest('[data-vs-open]');
+      if (btn) {
+        e.preventDefault();
+        openItem(btn.dataset.vsOpen, false);
+        return;
+      }
+      const row = e.target.closest && e.target.closest('.vs-row[data-vs-slug]');
+      if (row) openItem(row.dataset.vsSlug, false);
+    });
+  }
+
+  function refreshViewingDayLabels() {
+    const upcomingEl = document.getElementById('vsUpcomingDays');
+    const pastDetails = document.getElementById('vsPastDetails');
+    const pastBody = document.getElementById('vsPastBody');
+    if (!upcomingEl) return;
+    let todayIso = '';
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date());
+      const mp = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      todayIso = mp.year + '-' + mp.month + '-' + mp.day;
+    } catch (_) { return; }
+    const todayMs = Date.parse(todayIso + 'T00:00:00Z');
+    document.querySelectorAll('.vs-day[data-vs-date]').forEach(sec => {
+      const iso = sec.dataset.vsDate;
+      const ms = Date.parse(iso + 'T00:00:00Z');
+      if (!Number.isFinite(ms)) return;
+      const diffDays = Math.round((ms - todayMs) / 86400000);
+      const rel = sec.querySelector('[data-vs-rel]');
+      if (rel) {
+        if (diffDays === 0) { rel.textContent = 'Сегодня'; rel.hidden = false; }
+        else if (diffDays === 1) { rel.textContent = 'Завтра'; rel.hidden = false; }
+        else if (diffDays === 2) { rel.textContent = 'Послезавтра'; rel.hidden = false; }
+        else { rel.textContent = ''; rel.hidden = true; }
+      }
+      if (diffDays < 0 && pastBody && sec.parentElement === upcomingEl) {
+        pastBody.appendChild(sec);
+        if (pastDetails) {
+          pastDetails.hidden = false;
+          const sum = pastDetails.querySelector('.vs-past-sum');
+          if (sum) sum.textContent = 'Прошедшие дни (' + pastBody.querySelectorAll('.vs-day').length + ') ▾';
+        }
+      }
+    });
+  }
+  refreshViewingDayLabels();
 
   function setFunnelFilter(val) {
     filterFunnel = val;
@@ -2537,8 +2916,11 @@
     if (api) rebuildDecisionsFromNotes(api.getNotes());
   });
 
-  // Initial state: Desktop -> Map + #28 ths302 open on right (exact 3up-places); Mobile -> List funnel
-  if (isMobile()) {
+  // Initial state: #viewings/#schedule -> Schedule; Desktop -> Map + #28 ths302 open on right; Mobile -> List funnel
+  const initHash = (window.location.hash || '').toLowerCase();
+  if (initHash === '#viewings' || initHash === '#schedule') {
+    setViewMode('schedule');
+  } else if (isMobile()) {
     setViewMode('list');
   } else {
     setViewMode('map');
