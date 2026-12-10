@@ -1,4 +1,4 @@
-/* jarvis-notes.js 1.3 — drop-in виджет быстрых пометок и решений. Без CDN, без секретов в коде.
+/* jarvis-notes.js 1.4 — drop-in виджет быстрых пометок и решений. Без CDN, без секретов в коде.
    Подключение: <script defer src="jarvis-notes.js" data-project="..." data-api-base="https://..." data-page-title="..." data-empty-card-text="..."></script>
    Активные карточки: [data-note-card="<id>"][data-note-title="<заголовок>"]; архив не размечается. */
 (function () {
@@ -16,8 +16,9 @@
   var KEY_LS = 'jarvis_notes_key:' + PROJECT;
   var DRAFT_LS = function (c) { return 'jarvis_notes_draft:' + PROJECT + ':' + c; };
   var CID_LS = function (c) { return 'jarvis_notes_cid:' + PROJECT + ':' + c; };
-  var MAXLEN = 1000, TIMEOUT = 5000;
+  var MAXLEN = 1000, TIMEOUT = 15000;
   var NOTES = [];            // единственный клиентский срез серверного состояния
+  var loadingNotes = null;   // single-flight промис загрузки, против гонки init + openSheet
   var current = null;        // {cardId, title, anchor}
   var els = {};
   var lsGet = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -82,7 +83,7 @@
   // --- сеть: каждый ответ классифицируется ровно один раз, здесь.
   // kind: ok | auth | rate | rejected (4xx нашего API) | server (5xx нашего API)
   //       | foreign (ответил не сервер пометок: HTML-заглушка прокси/туннеля, не наш JSON)
-  //       | network (запрос не дошёл / CORS) | timeout
+  //       | network (запрос не дошёл / CORS / обрыв потока) | timeout
   function classify(status, j) {
     if (!j || typeof j !== 'object' || typeof j.ok !== 'boolean') return 'foreign';
     if (j.ok && status >= 200 && status < 300) return 'ok';
@@ -90,17 +91,82 @@
     if (status === 429) return 'rate';
     return status >= 500 ? 'server' : 'rejected';
   }
+  function parseResponse(status, text) {
+    var j = null;
+    try { j = JSON.parse(text); } catch (e) {}
+    return { kind: classify(status, j), status: status, json: j, error: j && j.error || '' };
+  }
+  function fetchOnce(method, url, headers, bodyStr, timeoutMs) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timedOut = false;
+    var timer = ctrl ? setTimeout(function () { timedOut = true; try { ctrl.abort(); } catch (e) {} }, timeoutMs) : null;
+    var done = function () { if (timer) { clearTimeout(timer); timer = null; } };
+    var opt = { method: method, headers: headers, mode: 'cors', credentials: 'omit' };
+    if (ctrl) opt.signal = ctrl.signal;
+    if (bodyStr != null) opt.body = bodyStr;
+    return fetch(url, opt).then(function (r) {
+      return r.text().then(function (t) {
+        done();
+        return parseResponse(r.status, t);
+      });
+    }).catch(function (e) {
+      done();
+      var isTimeout = timedOut || !!(e && (e.name === 'TimeoutError' || e.name === 'AbortError'));
+      var detail = e ? ((e.name || 'Error') + (e.message ? ': ' + e.message : '')) : '';
+      return { kind: isTimeout ? 'timeout' : 'network', status: 0, json: null, error: '', detail: detail };
+    });
+  }
+  function xhrOnce(method, url, headers, bodyStr, timeoutMs) {
+    return new Promise(function (resolve) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open(method, url, true);
+        x.withCredentials = false;
+        x.timeout = timeoutMs;
+        Object.keys(headers).forEach(function (k) { x.setRequestHeader(k, headers[k]); });
+        x.onload = function () { resolve(parseResponse(x.status, x.responseText || '')); };
+        x.ontimeout = function () { resolve({ kind: 'timeout', status: 0, json: null, error: '', detail: 'xhr:timeout' }); };
+        x.onerror = function () { resolve({ kind: 'network', status: 0, json: null, error: '', detail: 'xhr:error' }); };
+        x.onabort = function () { resolve({ kind: 'network', status: 0, json: null, error: '', detail: 'xhr:abort' }); };
+        x.send(bodyStr != null ? bodyStr : null);
+      } catch (e) {
+        resolve({ kind: 'network', status: 0, json: null, error: '', detail: 'xhr:throw' });
+      }
+    });
+  }
   function api(method, path, body) {
     var h = { 'X-Notes-Key': getKey() };
-    var opt = { method: method, headers: h, signal: AbortSignal.timeout(TIMEOUT), cache: 'no-store' };
-    if (body) { h['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
-    return fetch(API + '/api/subproject-notes' + path, opt).then(function (r) {
-      return r.text().then(function (t) {
-        var j = null; try { j = JSON.parse(t); } catch (e) {}
-        return { kind: classify(r.status, j), status: r.status, json: j, error: j && j.error || '' };
-      });
-    }, function (e) {
-      return { kind: e && (e.name === 'TimeoutError' || e.name === 'AbortError') ? 'timeout' : 'network', status: 0, json: null, error: '' };
+    var bodyStr = null;
+    if (body) { h['Content-Type'] = 'application/json'; bodyStr = JSON.stringify(body); }
+    var url = API + '/api/subproject-notes' + path;
+    return fetchOnce(method, url, h, bodyStr, TIMEOUT).then(function (r) {
+      if (r.kind === 'network' && typeof XMLHttpRequest !== 'undefined') {
+        return xhrOnce(method, url, h, bodyStr, TIMEOUT).then(function (xr) {
+          if (xr.kind !== 'network') return xr;
+          return r;
+        });
+      }
+      return r;
+    });
+  }
+  function postNoteIdempotent(payload) {
+    return api('POST', '', payload).then(function (r) {
+      if (r.kind === 'ok' && r.json && r.json.note) return r;
+      if ((r.kind === 'network' || r.kind === 'timeout') && payload && payload.client_note_id) {
+        return api('GET', '?project=' + encodeURIComponent(PROJECT)).then(function (g) {
+          if (g.kind === 'ok' && g.json && Array.isArray(g.json.notes)) {
+            NOTES = g.json.notes;
+            for (var i = 0; i < NOTES.length; i++) {
+              if (NOTES[i].client_note_id === payload.client_note_id) {
+                refreshAll();
+                return { kind: 'ok', status: 200, json: { ok: true, note: NOTES[i] }, error: '', recovered: true };
+              }
+            }
+          }
+          return r;
+        });
+      }
+      return r;
     });
   }
   var REJECT_TEXT = {
@@ -111,8 +177,9 @@
   // единственное место, где класс ошибки превращается в русский текст
   function failText(r, what) {
     var code = r.status ? ' (ошибка ' + r.status + ')' : '';
+    var sec = Math.round(TIMEOUT / 1000);
     switch (r.kind) {
-      case 'timeout': return 'Сервер пометок не ответил за 5 секунд. ' + what;
+      case 'timeout': return 'Сервер пометок не ответил за ' + sec + ' секунд. ' + what;
       case 'network': return 'Нет связи с сервером пометок — проверьте интернет. ' + what;
       case 'foreign': return 'Вместо сервера пометок ответил чужой узел' + (r.status >= 300 ? code : '') + '. ' + what;
       case 'server': return 'Сбой на сервере пометок' + code + '. ' + what;
@@ -122,11 +189,14 @@
     }
   }
   function loadNotes() {
-    if (!getKey()) { NOTES = []; refreshAll(); return Promise.resolve({ kind: 'auth' }); }
-    return api('GET', '?project=' + encodeURIComponent(PROJECT)).then(function (r) {
-      if (r.kind === 'ok' && r.json.notes) { NOTES = r.json.notes; refreshAll(); }
+    if (!getKey()) { NOTES = []; refreshAll(); return Promise.resolve({ kind: 'auth', status: 401, json: null, error: 'key_required' }); }
+    if (loadingNotes) return loadingNotes;
+    loadingNotes = api('GET', '?project=' + encodeURIComponent(PROJECT)).then(function (r) {
+      loadingNotes = null;
+      if (r.kind === 'ok' && r.json && Array.isArray(r.json.notes)) { NOTES = r.json.notes; refreshAll(); }
       return r;
     });
+    return loadingNotes;
   }
 
   // --- карточки и кнопки
@@ -294,7 +364,16 @@
       var v = inp.value.trim(); if (!v) return;
       lsSet(KEY_LS, v); keyBlock(false); status('');
       if (els.ta && !els.ta.value.trim()) focusEl(els.ta);
-      loadNotes().then(function () {
+      loadNotes().then(function (r) {
+        if (r && r.kind === 'auth') {
+          lsDel(KEY_LS);
+          if (els.sheet) {
+            setState('error');
+            keyBlock(true, 'Ключ не подошёл — проверьте и введите заново.');
+            status('Ключ не подошёл — проверьте и введите заново.', true);
+          }
+          return;
+        }
         if (els.ta && els.ta.value.trim()) send();
       });
     }
@@ -353,9 +432,9 @@
     setState('sending'); status('');
     saveDraft();
     var sheet = els.sheet;
-    api('POST', '', { project: PROJECT, card_id: cardId, card_title: current.title, text: text,
+    postNoteIdempotent({ project: PROJECT, card_id: cardId, card_title: current.title, text: text,
       page_url: location.origin + location.pathname, client_note_id: cid }).then(function (r) {
-      var ok = r.kind === 'ok' && r.json.note;
+      var ok = r.kind === 'ok' && r.json && r.json.note;
       if (!els.sheet || els.sheet !== sheet) { if (ok) { lsDel(CID_LS(cardId)); lsDel(DRAFT_LS(cardId)); loadNotes(); } return; }
       els.sending = false; els.cta.removeAttribute('aria-busy'); els.cta.textContent = 'Отправить в Жарвис';
       if (ok) {
@@ -399,7 +478,7 @@
       client_note_id: cid
     };
     if (decisionLabel) payload.decision_label = decisionLabel;
-    return api('POST', '', payload).then(function (r) {
+    return postNoteIdempotent(payload).then(function (r) {
       if (r.kind === 'ok' && r.json && r.json.note) {
         if (!NOTES.some(function (n) { return n.id === r.json.note.id; })) NOTES.push(r.json.note);
         refreshAll();
@@ -420,7 +499,7 @@
     loadNotes();
   }
   var PUBLIC_API = {
-    version: '1.3',
+    version: '1.4',
     reload: loadNotes,
     hasKey: function () { return !!getKey(); },
     getNotes: function (cardId) { return (cardId ? notesFor(cardId) : NOTES).slice(); },

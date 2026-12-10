@@ -2924,9 +2924,14 @@
     if (api) rebuildDecisionsFromNotes(api.getNotes());
   });
 
-  // Initial state: #viewings/#schedule -> Schedule; Desktop -> Map + #28 ths302 open on right; Mobile -> List funnel
-  const initHash = (window.location.hash || '').toLowerCase();
-  if (initHash === '#viewings' || initHash === '#schedule') {
+  // Initial state: #p=<slug> -> open card; #viewings/#schedule -> Schedule; Desktop -> Map; Mobile -> List
+  const rawHash = window.location.hash || '';
+  const initHash = rawHash.toLowerCase();
+  if (initHash.startsWith('#p=')) {
+    const targetSlug = decodeURIComponent(rawHash.slice(3)).trim();
+    setViewMode(isMobile() ? 'schedule' : 'map');
+    if (targetSlug && bySlug[targetSlug]) openItem(targetSlug, true);
+  } else if (initHash === '#viewings' || initHash === '#schedule') {
     setViewMode('schedule');
   } else if (isMobile()) {
     setViewMode('list');
