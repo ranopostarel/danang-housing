@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="robots" content="noindex, nofollow">
+<title>Дананг · Подбор жилья v2</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root {
+  --bg: #0b0d12;
+  --sf: rgba(20, 24, 33, 0.88);
+  --sf-solid: #141821;
+  --sf2: #1c2230;
+  --sf3: #252d3f;
+  --tx: #f3f5f9;
+  --tx2: #a0a9bc;
+  --mut: #6b7488;
+  --line: rgba(255, 255, 255, 0.09);
+  --line2: rgba(255, 255, 255, 0.16);
+  --ac: #3b82f6;
+  --ac-soft: rgba(59, 130, 246, 0.16);
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.16);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.16);
+  --gold: #eab308;
+  --gold-soft: rgba(234, 179, 8, 0.18);
+  --bad: #ef4444;
+  --bad-soft: rgba(239, 68, 68, 0.15);
+  --wa: #25d366;
+  --tg: #2aabee;
+  --sh: 0 12px 36px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --blur: blur(22px) saturate(160%);
+  --r: 16px;
+  --r-sm: 10px;
+  --lpw: 372px;
+  --rpw: 424px;
+  --gap: 12px;
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sat: env(safe-area-inset-top, 0px);
+}
+[data-theme="light"] {
+  --bg: #f2f4f8;
+  --sf: rgba(255, 255, 255, 0.88);
+  --sf-solid: #ffffff;
+  --sf2: #eef1f6;
+  --sf3: #e2e7f0;
+  --tx: #141821;
+  --tx2: #4b5568;
+  --mut: #7c869a;
+  --line: rgba(20, 24, 33, 0.10);
+  --line2: rgba(20, 24, 33, 0.18);
+  --ac: #0a7aff;
+  --ac-soft: rgba(10, 122, 255, 0.12);
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.12);
+  --warn: #b45309;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --gold: #a16207;
+  --gold-soft: rgba(234, 179, 8, 0.18);
+  --bad: #dc2626;
+  --bad-soft: rgba(220, 38, 38, 0.12);
+  --sh: 0 10px 30px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--tx);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+a { color: inherit; text-decoration: none; }
+[hidden] { display: none !important; }
+
+/* Map */
+#map {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%) saturate(0.8);
+}
+[data-theme="light"] .leaflet-tile-pane {
+  filter: saturate(0.86) brightness(1.02) contrast(0.97);
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--line) !important;
+  box-shadow: var(--sh) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  margin-left: calc(var(--lpw) + var(--gap) * 2) !important;
+  margin-top: var(--gap) !important;
+}
+.leaflet-control-zoom a {
+  background: var(--sf) !important;
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  color: var(--tx) !important;
+  border-bottom: 1px solid var(--line) !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 34px !important;
+}
+.leaflet-control-attribution {
+  font-size: 11px !important;
+  background: var(--sf) !important;
+  color: var(--mut) !important;
+}
+.leaflet-control-attribution a { color: var(--tx2) !important; }
+
+/* Price pins */
+.price-pin {
+  background: var(--sf-solid);
+  color: var(--tx);
+  border: 1.5px solid var(--line2);
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.price-pin:hover, .price-pin.is-active {
+  transform: scale(1.14);
+  z-index: 900 !important;
+  border-color: #fff;
+  background: var(--ac);
+  color: #fff;
+}
+.price-pin.st-skipped { border-color: var(--warn); }
+.price-pin.st-like { background: var(--ok); color: #fff; border-color: #fff; }
+.price-pin.st-top { background: var(--gold); color: #111; border-color: #fff; }
+.price-pin.st-contact { background: var(--ac); color: #fff; border-color: #fff; }
+.price-pin.st-hide { opacity: 0.42; }
+
+/* Left Sidebar */
+.lp {
+  position: fixed;
+  top: var(--gap);
+  left: var(--gap);
+  bottom: var(--gap);
+  width: var(--lpw);
+  z-index: 20;
+  background: var(--sf);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lp-head {
+  padding: 14px 14px 10px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.brand-title h1 {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.v2-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ac-soft);
+  color: var(--ac);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.icon-btn {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.icon-btn:hover { background: var(--sf3); color: var(--tx); border-color: var(--line2); }
+.icon-btn.accent { background: var(--ac-soft); color: var(--ac); border-color: rgba(59, 130, 246, 0.3); }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tx2);
+  background: var(--sf2);
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s;
+}
+.tab-btn:hover { color: var(--tx); background: var(--sf3); }
+.tab-btn.active {
+  background: var(--ac);
+  color: #fff;
+}
+.tab-btn .cnt {
+  font-size: 11px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search & Filters */
+.search-row {
+  display: flex;
+  gap: 6px;
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+}
+.search-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 30px 0 11px;
+  border-radius: 9px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 13px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--ac); }
+.search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.filter-toggle-btn {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.filter-toggle-btn.has-filters {
+  background: var(--ac-soft);
+  color: var(--ac);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.filters-panel {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex-shrink: 0;
+}
+[data-theme="light"] .filters-panel { background: rgba(15, 23, 42, 0.03); }
+.flt-group { display: flex; flex-direction: column; gap: 5px; }
+.flt-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.pill {
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx2);
+  transition: all 0.12s;
+}
+.pill:hover { border-color: var(--line2); color: var(--tx); }
+.pill.active {
+  background: var(--ac-soft);
+  border-color: var(--ac);
+  color: var(--ac);
+  font-weight: 600;
+}
+.flt-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sort-select {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 12px;
+  outline: none;
+}
+.reset-btn {
+  font-size: 12px;
+  color: var(--mut);
+  padding: 4px 8px;
+}
+.reset-btn:hover { color: var(--tx); }
+
+/* List */
+.list-meta {
+  padding: 7px 14px;
+  font-size: 11.5px;
+  color: var(--mut);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.cards-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  overscroll-behavior: contain;
+}
+.cards-scroll::-webkit-scrollbar { width: 6px; }
+.cards-scroll::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 99px; }
+
+.card {
+  display: flex;
+  gap: 10px;
+  padding: 9px;
+  border-radius: 13px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: border-color 0.14s, background 0.14s, transform 0.12s;
+}
+.card:hover { border-color: var(--line2); background: var(--sf3); }
+.card.active {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 1px var(--ac);
+}
+.card-thumb {
+  width: 86px;
+  height: 86px;
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--sf3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mut);
+  font-size: 11px;
+  text-align: center;
+}
+.card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumb-cnt {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.card-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--tx);
+  white-space: nowrap;
+}
+.card-num {
+  font-size: 11px;
+  color: var(--mut);
+  font-weight: 600;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-zone {
+  font-size: 11.5px;
+  color: var(--tx2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--tx2);
+}
+[data-theme="light"] .tag { background: rgba(15, 23, 42, 0.06); }
+.tag.warn { background: var(--warn-soft); color: var(--warn); }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.gold { background: var(--gold-soft); color: var(--gold); }
+.tag.ac { background: var(--ac-soft); color: var(--ac); }
+.tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+.card-quick {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.qbtn {
+  flex: 1;
+  height: 25px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tx2);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+[data-theme="light"] .qbtn { background: rgba(15, 23, 42, 0.04); }
+.qbtn:hover { background: var(--sf); color: var(--tx); }
+.qbtn.on-like { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.qbtn.on-top { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+.qbtn.on-hide { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+
+/* Right Detail Drawer */
+.rp {
+  position: fixed;
+  top: var(--gap);
+  right: var(--gap);
+  bottom: var(--gap);
+  width: var(--rpw);
+  z-index: 25;
+  background: var(--sf);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rp.open { transform: translateX(0); }
+
+.rp-bar {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.rp-bar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.close-btn:hover { background: var(--sf3); }
+
+.rp-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overscroll-behavior: contain;
+}
+
+/* Gallery */
+.gallery {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sf2);
+  aspect-ratio: 16 / 10;
+}
+.gallery-main {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+.gallery-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--mut);
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+}
+.gal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.56);
+  color: #fff;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gal-nav.prev { left: 8px; }
+.gal-nav.next { right: 8px; }
+.gal-counter {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 99px;
+}
+.gal-thumbs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-top: 6px;
+  scrollbar-width: none;
+}
+.gal-thumbs::-webkit-scrollbar { display: none; }
+.gal-thumb {
+  width: 54px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  opacity: 0.55;
+  border: 2px solid transparent;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.gal-thumb.active { opacity: 1; border-color: var(--ac); }
+
+.detail-h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.detail-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.detail-price {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--tx);
+}
+.detail-usd {
+  font-size: 12.5px;
+  color: var(--tx2);
+}
+
+.skip-callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--warn);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.skip-callout.taken {
+  background: var(--bad-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--bad);
+}
+
+/* Triage bar */
+.triage-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.tbtn {
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx2);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: all 0.14s;
+}
+.tbtn:hover { background: var(--sf3); color: var(--tx); }
+.tbtn.on-like { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.tbtn.on-top { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
+.tbtn.on-contact { background: var(--ac-soft); color: var(--ac); border-color: var(--ac); }
+.tbtn.on-hide { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+
+/* Contact block */
+.contact-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.contact-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--tx2);
+}
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cta {
+  flex: 1;
+  min-width: 120px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 0.14s;
+}
+.cta:hover { opacity: 0.9; }
+.cta.wa { background: var(--wa); color: #052e16; }
+.cta.tg { background: var(--tg); color: #fff; }
+.cta.sec { background: var(--sf3); color: var(--tx); border: 1px solid var(--line2); }
+
+/* Info sections */
+.info-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.info-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mut);
+}
+.info-text {
+  font-size: 13px;
+  color: var(--tx);
+  line-height: 1.5;
+}
+.info-text.muted { color: var(--tx2); }
+
+.note-area {
+  width: 100%;
+  min-height: 66px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+}
+.note-area:focus { border-color: var(--ac); }
+
+.video-player {
+  width: 100%;
+  border-radius: 10px;
+  background: #000;
+  max-height: 260px;
+}
+
+/* Modal & Lightbox */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 86vh;
+  background: var(--sf-solid);
+  border: 1px solid var(--line2);
+  border-radius: 18px;
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-head {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-head h3 { font-size: 16px; font-weight: 700; }
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--tx2); }
+.field input, .field textarea {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 13.5px;
+  outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--ac); }
+
+.realtor-card {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.realtor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.realtor-name { font-size: 14px; font-weight: 700; }
+.realtor-note { font-size: 12.5px; color: var(--tx2); }
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lightbox img {
+  max-width: 92vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.lb-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 22px;
+}
+.lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 24px;
+}
+.lb-nav.prev { left: 16px; }
+.lb-nav.next { right: 16px; }
+.lb-cnt {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 95;
+  background: var(--tx);
+  color: var(--bg);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Mobile bottom nav */
+.mob-nav { display: none; }
+
+@media (max-width: 900px) {
+  .leaflet-control-zoom {
+    margin-left: 10px !important;
+    margin-top: calc(var(--sat) + 10px) !important;
+  }
+  .lp {
+    top: 0; left: 0; right: 0; bottom: calc(58px + var(--sab));
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+    background: var(--bg);
+    backdrop-filter: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  body.mob-map .lp {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rp {
+    top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+    background: var(--bg);
+    backdrop-filter: none;
+    transform: translateY(100%);
+    z-index: 40;
+  }
+  .rp.open { transform: translateY(0); }
+  .mob-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: calc(58px + var(--sab));
+    padding-bottom: var(--sab);
+    z-index: 30;
+    background: var(--sf);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .mob-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mut);
+  }
+  .mob-nav button.active { color: var(--ac); }
+  .mob-nav .m-ico { font-size: 17px; line-height: 1; }
+  .toast { bottom: calc(70px + var(--sab)); }
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<aside class="lp" id="leftPanel">
+  <div class="lp-head">
+    <div class="brand-row">
+      <div class="brand-title">
+        <h1>Дананг</h1>
+        <span class="v2-badge">v2</span>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="btnSettings" title="Мои даты и шаблон сообщения">Даты</button>
+        <button class="icon-btn" id="btnAgents" title="База риэлторов">Агенты</button>
+        <button class="icon-btn accent" id="btnExport" title="Скопировать шортлист">Экспорт</button>
+        <button class="icon-btn" id="btnTheme" title="Светлая / тёмная тема">◐</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="viewTabs">
+      <button class="tab-btn active" data-tab="all">Все <span class="cnt" id="cntAll">0</span></button>
+      <button class="tab-btn" data-tab="skipped">Отсеянные Костей <span class="cnt" id="cntSkipped">0</span></button>
+      <button class="tab-btn" data-tab="shortlist">Шортлист <span class="cnt" id="cntShort">0</span></button>
+      <button class="tab-btn" data-tab="contact">Написать <span class="cnt" id="cntContact">0</span></button>
+      <button class="tab-btn" data-tab="hidden">Мои скрытые <span class="cnt" id="cntHidden">0</span></button>
+    </div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <input class="search-input" id="searchInput" type="search" placeholder="Район, улица, агент, стол..." autocomplete="off">
+        <button class="search-clear" id="searchClear" hidden>&times;</button>
+      </div>
+      <button class="filter-toggle-btn" id="btnFilterToggle">Фильтры</button>
+    </div>
+  </div>
+
+  <div class="filters-panel" id="filtersPanel" hidden>
+    <div class="flt-group">
+      <div class="flt-label">Бюджет в месяц</div>
+      <div class="pills" id="budgetPills">
+        <button class="pill active" data-budget="0">Любой</button>
+        <button class="pill" data-budget="10">≤ 10M</button>
+        <button class="pill" data-budget="13">≤ 13M</button>
+        <button class="pill" data-budget="16">≤ 16M</button>
+        <button class="pill" data-budget="20">≤ 20M</button>
+      </div>
+    </div>
+    <div class="flt-group">
+      <div class="flt-label">Район</div>
+      <div class="pills" id="zonePills">
+        <button class="pill active" data-zone="all">Все</button>
+        <button class="pill" data-zone="beach">У моря</button>
+        <button class="pill" data-zone="sontra">Sơn Trà</button>
+        <button class="pill" data-zone="center">Центр / Река</button>
+        <button class="pill" data-zone="south">Khuê Mỹ / Юг</button>
+      </div>
+    </div>
+    <div class="flt-group">
+      <div class="flt-label">Условия</div>
+      <div class="pills" id="flagPills">
+        <button class="pill" data-flag="photos">Только с фото</button>
+        <button class="pill" data-flag="zero_dep">0% залог / all-in</button>
+        <button class="pill" data-flag="desk">Рабочий стол</button>
+        <button class="pill" data-flag="wa">Есть WhatsApp</button>
+        <button class="pill active" data-flag="hide_taken">Скрыть сданные</button>
+      </div>
+    </div>
+    <div class="flt-bottom">
+      <select class="sort-select" id="sortSelect">
+        <option value="smart">Сортировка: умная</option>
+        <option value="price_asc">Сначала дешевле</option>
+        <option value="price_desc">Сначала дороже</option>
+        <option value="photos">Сначала больше фото</option>
+      </select>
+      <button class="reset-btn" id="btnResetFilters">Сбросить</button>
+    </div>
+  </div>
+
+  <div class="list-meta">
+    <span id="shownCount">Показано: 0</span>
+    <span>Сохраняется в браузере</span>
+  </div>
+
+  <div class="cards-scroll" id="cardsList"></div>
+</aside>
+
+<section class="rp" id="rightPanel" aria-hidden="true">
+  <div class="rp-bar">
+    <span class="rp-bar-title" id="rpBarTitle">Карточка объекта</span>
+    <button class="close-btn" id="rpClose" aria-label="Закрыть">&times;</button>
+  </div>
+  <div class="rp-scroll" id="rpContent"></div>
+</section>
+
+<nav class="mob-nav" id="mobNav">
+  <button class="active" data-mob="list"><span class="m-ico">☰</span><span>Список</span></button>
+  <button data-mob="map"><span class="m-ico">⌖</span><span>Карта</span></button>
+  <button data-mob="shortlist"><span class="m-ico">★</span><span>Шортлист</span></button>
+  <button data-mob="agents"><span class="m-ico">☎</span><span>Агенты</span></button>
+</nav>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="modalSettings" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Мои даты и шаблон для связи</h3>
+      <button class="close-btn" data-close="modalSettings">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px;color:var(--tx2)">Эти данные хранятся только у тебя в браузере и автоматически подставляются в кнопки WhatsApp и копирования сообщения.</p>
+      <div class="field">
+        <label>Твои даты и срок аренды (на англ. для агентов)</label>
+        <input id="inpDates" type="text" placeholder="e.g. from Dec 20 for 1-3 months">
+      </div>
+      <div class="field">
+        <label>Комфортный бюджет (опционально)</label>
+        <input id="inpBudget" type="text" placeholder="e.g. 10-15M VND/month">
+      </div>
+      <div class="field">
+        <label>Дополнительные пожелания (опционально)</label>
+        <input id="inpPrefs" type="text" placeholder="e.g. quiet street, good Wi-Fi, washing machine">
+      </div>
+      <div class="cta-row">
+        <button class="cta wa" id="btnSaveSettings" style="color:#052e16">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Agents Modal -->
+<div class="modal-backdrop" id="modalAgents" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>База агентов Дананга (<span id="agentsCount">0</span>)</h3>
+      <button class="close-btn" data-close="modalAgents">&times;</button>
+    </div>
+    <div class="modal-body" id="agentsBody"></div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-backdrop" id="modalExport" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Мой шортлист и бэкап</h3>
+      <button class="close-btn" data-close="modalExport">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Готовый список (Топ + Шортлист + Написать)</label>
+        <textarea id="exportText" rows="9" readonly></textarea>
+      </div>
+      <div class="cta-row">
+        <button class="cta wa" id="btnCopyExport">Скопировать список</button>
+        <button class="cta sec" id="btnDownloadJson">Скачать бэкап JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose">&times;</button>
+  <button class="lb-nav prev" id="lbPrev">&#8249;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-nav next" id="lbNext">&#8250;</button>
+  <div class="lb-cnt" id="lbCnt"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  const DATA = window.HOUSING_V2_DATA || { items: [], realtors: [], stats: {} };
+  const ITEMS = DATA.items || [];
+  const REALTORS = DATA.realtors || [];
+  const ITEM_MAP = new Map(ITEMS.map(x => [x.id, x]));
+
+  const STORAGE_KEY = 'danang_housing_v2_personal_state_v1';
+  const DEFAULT_STATE = {
+    theme: 'dark',
+    triage: {}, // id -> 'like' | 'top' | 'contact' | 'hide'
+    notes: {},  // id -> string
+    profile: {
+      dates: 'for 1-3 months (flexible dates)',
+      budget: '10-15M VND/month',
+      prefs: 'quiet street, good Wi-Fi'
+    }
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_STATE);
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme === 'light' ? 'light' : 'dark',
+        triage: parsed.triage || {},
+        notes: parsed.notes || {},
+        profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {})
+      };
+    } catch {
+      return structuredClone(DEFAULT_STATE);
+    }
+  }
+
+  let state = loadState();
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // UI filter state
+  let ui = {
+    tab: 'all', // all | skipped | shortlist | contact | hidden
+    search: '',
+    budget: 0,
+    zone: 'all',
+    flags: { photos: false, zero_dep: false, desk: false, wa: false, hide_taken: true },
+    sort: 'smart',
+    selectedId: null,
+    galIdx: 0
+  };
+
+  // Theme
+  let map, tileLayer, markersLayer;
+  const markerById = new Map();
+
+  function applyTheme(t) {
+    state.theme = t;
+    document.documentElement.setAttribute('data-theme', t);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = t === 'dark' ? '#0b0d12' : '#f2f4f8';
+    if (map && !tileLayer) {
+      tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19
+      }).addTo(map);
+    }
+    saveState();
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function buildInquiryMessage(item) {
+    const p = state.profile;
+    const parts = [
+      `Hi! I'm interested in "${item.name}"${item.address ? ' (' + item.address + ')' : ''}${item.price_m ? ' around ' + item.price_m + 'M VND' : ''}.`,
+      `Is it available ${p.dates || 'soon'}?`,
+      `Could you share the current monthly price, deposit terms, and when I can view it?`
+    ];
+    if (p.prefs) parts.push(`Looking for: ${p.prefs}.`);
+    parts.push('Thanks!');
+    return parts.join(' ');
+  }
+
+  function buildAgentMessage(realtor) {
+    const p = state.profile;
+    return `Hi ${realtor.name}! I'm looking for a 1BR or studio apartment in Da Nang ${p.dates || 'soon'}, budget ${p.budget || '10-15M VND/month'}${p.prefs ? ', ' + p.prefs : ''}. Do you have any available options right now? Thanks!`;
+  }
+
+  function getFilteredItems() {
+    const q = ui.search.trim().toLowerCase();
+    const list = ITEMS.filter(it => {
+      const tr = state.triage[it.id] || '';
+      if (ui.tab === 'hidden') {
+        if (tr !== 'hide') return false;
+      } else {
+        if (tr === 'hide') return false;
+        if (ui.tab === 'skipped' && it.bucket !== 'kostya_skipped') return false;
+        if (ui.tab === 'shortlist' && tr !== 'like' && tr !== 'top') return false;
+        if (ui.tab === 'contact' && tr !== 'contact') return false;
+      }
+
+      if (ui.flags.hide_taken && it.bucket === 'may_be_taken' && ui.tab !== 'shortlist' && ui.tab !== 'contact' && ui.tab !== 'hidden') {
+        return false;
+      }
+      if (ui.budget > 0 && (it.price_m == null || it.price_m > ui.budget)) return false;
+      if (ui.zone !== 'all' && it.zone !== ui.zone) return false;
+      if (ui.flags.photos && !it.photos.length) return false;
+      if (ui.flags.zero_dep && !it.zero_dep) return false;
+      if (ui.flags.desk && !it.has_desk) return false;
+      if (ui.flags.wa && !it.wa) return false;
+
+      if (q) {
+        const hay = `${it.num} ${it.name} ${it.zone_label} ${it.address} ${it.contact} ${it.pros} ${it.cons} ${it.skip_note} ${state.notes[it.id] || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (ui.sort === 'price_asc') {
+      list.sort((a, b) => (a.price_m ?? 999) - (b.price_m ?? 999));
+    } else if (ui.sort === 'price_desc') {
+      list.sort((a, b) => (b.price_m ?? -1) - (a.price_m ?? -1));
+    } else if (ui.sort === 'photos') {
+      list.sort((a, b) => b.photos.length - a.photos.length);
+    } else {
+      // Smart: top -> like -> contact -> rest
+      const rank = { top: 0, like: 1, contact: 2, '': 3, hide: 4 };
+      list.sort((a, b) => {
+        const ra = rank[state.triage[a.id] || ''] ?? 3;
+        const rb = rank[state.triage[b.id] || ''] ?? 3;
+        if (ra !== rb) return ra - rb;
+        return 0;
+      });
+    }
+    return list;
+  }
+
+  function updateCounters() {
+    let all = 0, skipped = 0, shortl = 0, contact = 0, hidden = 0;
+    for (const it of ITEMS) {
+      const tr = state.triage[it.id] || '';
+      if (tr === 'hide') { hidden++; continue; }
+      if (!(ui.flags.hide_taken && it.bucket === 'may_be_taken')) all++;
+      if (it.bucket === 'kostya_skipped') skipped++;
+      if (tr === 'like' || tr === 'top') shortl++;
+      if (tr === 'contact') contact++;
+    }
+    document.getElementById('cntAll').textContent = all;
+    document.getElementById('cntSkipped').textContent = skipped;
+    document.getElementById('cntShort').textContent = shortl;
+    document.getElementById('cntContact').textContent = contact;
+    document.getElementById('cntHidden').textContent = hidden;
+
+    const activeFilters = (ui.budget > 0 ? 1 : 0) + (ui.zone !== 'all' ? 1 : 0)
+      + (ui.flags.photos ? 1 : 0) + (ui.flags.zero_dep ? 1 : 0) + (ui.flags.desk ? 1 : 0) + (ui.flags.wa ? 1 : 0);
+    const fBtn = document.getElementById('btnFilterToggle');
+    fBtn.textContent = activeFilters ? `Фильтры (${activeFilters})` : 'Фильтры';
+    fBtn.classList.toggle('has-filters', activeFilters > 0);
+  }
+
+  function renderCards(list) {
+    const el = document.getElementById('cardsList');
+    document.getElementById('shownCount').textContent = `Показано: ${list.length}`;
+
+    if (!list.length) {
+      el.innerHTML = `<div style="padding:32px 16px;text-align:center;color:var(--mut)">
+        <div style="font-size:15px;font-weight:600;color:var(--tx2);margin-bottom:6px">Ничего не найдено</div>
+        <div style="font-size:12.5px">Попробуй сбросить фильтры или переключить вкладку</div>
+      </div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(it => {
+      const tr = state.triage[it.id] || '';
+      const thumb = it.photos[0]
+        ? `<img src="${esc(it.photos[0])}" alt="" loading="lazy"><span class="thumb-cnt">${it.photos.length}${it.videos.length ? ' · ▶' : ''}</span>`
+        : `<span>Без фото</span>`;
+
+      const tags = [];
+      if (tr === 'top') tags.push(`<span class="tag gold">★ Топ</span>`);
+      else if (tr === 'like') tags.push(`<span class="tag ok">✓ Шортлист</span>`);
+      else if (tr === 'contact') tags.push(`<span class="tag ac">Написать</span>`);
+      if (it.bucket === 'kostya_skipped') tags.push(`<span class="tag warn">Сброс Кости</span>`);
+      if (it.bucket === 'may_be_taken') tags.push(`<span class="tag bad">Могли сдать</span>`);
+      if (it.zero_dep) tags.push(`<span class="tag ok">0% залог</span>`);
+      if (it.has_desk) tags.push(`<span class="tag">Стол</span>`);
+      if (state.notes[it.id]) tags.push(`<span class="tag ac">Заметка</span>`);
+
+      return `<article class="card${ui.selectedId === it.id ? ' active' : ''}" data-id="${esc(it.id)}">
+        <div class="card-thumb">${thumb}</div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="card-price">${it.price_m ? it.price_m + 'M ₫' : esc(it.price_text)}</span>
+            <span class="card-num">#${esc(it.num)}</span>
+          </div>
+          <div class="card-title">${esc(it.name)}</div>
+          <div class="card-zone">${esc(it.zone_label)}</div>
+          <div class="card-tags">${tags.join('')}</div>
+          <div class="card-quick">
+            <button class="qbtn${tr === 'like' ? ' on-like' : ''}" data-act="like" data-id="${esc(it.id)}">👍 В шорт</button>
+            <button class="qbtn${tr === 'top' ? ' on-top' : ''}" data-act="top" data-id="${esc(it.id)}">★ Топ</button>
+            <button class="qbtn${tr === 'hide' ? ' on-hide' : ''}" data-act="hide" data-id="${esc(it.id)}">${tr === 'hide' ? 'Вернуть' : '✕'}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function renderMarkers(list) {
+    if (!markersLayer) return;
+    markersLayer.clearLayers();
+    markerById.clear();
+
+    for (const it of list) {
+      if (it.lat == null || it.lng == null) continue;
+      const tr = state.triage[it.id] || '';
+      const cls = [
+        'price-pin',
+        it.bucket === 'kostya_skipped' ? 'st-skipped' : '',
+        tr ? 'st-' + tr : '',
+        ui.selectedId === it.id ? 'is-active' : ''
+      ].filter(Boolean).join(' ');
+
+      const label = (tr === 'top' ? '★ ' : tr === 'like' ? '✓ ' : '') + (it.price_m ? `${it.price_m}M` : `#${it.num}`);
+      const icon = L.divIcon({
+        className: '',
+        html: `<div class="${cls}">${esc(label)}</div>`,
+        iconSize: [56, 26],
+        iconAnchor: [28, 13]
+      });
+      const m = L.marker([it.lat, it.lng], { icon }).addTo(markersLayer);
+      m.on('click', () => openDetail(it.id, false));
+      markerById.set(it.id, m);
+    }
+  }
+
+  function refreshAll() {
+    updateCounters();
+    const list = getFilteredItems();
+    renderCards(list);
+    renderMarkers(list);
+  }
+
+  function setTriage(id, mode) {
+    if (state.triage[id] === mode) delete state.triage[id];
+    else state.triage[id] = mode;
+    saveState();
+    refreshAll();
+    if (ui.selectedId === id) renderDetail(id);
+  }
+
+  function openDetail(id, panMap = true) {
+    const it = ITEM_MAP.get(id);
+    if (!it) return;
+    ui.selectedId = id;
+    ui.galIdx = 0;
+    renderDetail(id);
+    const rp = document.getElementById('rightPanel');
+    rp.classList.add('open');
+    rp.setAttribute('aria-hidden', 'false');
+
+    if (panMap && map && it.lat != null && it.lng != null) {
+      map.setView([it.lat, it.lng], Math.max(map.getZoom(), 14), { animate: true });
+    }
+    refreshAll();
+  }
+
+  function closeDetail() {
+    ui.selectedId = null;
+    const rp = document.getElementById('rightPanel');
+    rp.classList.remove('open');
+    rp.setAttribute('aria-hidden', 'true');
+    refreshAll();
+  }
+
+  function renderDetail(id) {
+    const it = ITEM_MAP.get(id);
+    if (!it) return;
+    const tr = state.triage[id] || '';
+    document.getElementById('rpBarTitle').textContent = `#${it.num} · ${it.zone_label}`;
+
+    const photos = it.photos || [];
+    const safeIdx = Math.min(ui.galIdx, Math.max(0, photos.length - 1));
+    ui.galIdx = safeIdx;
+
+    let galleryHtml = '';
+    if (photos.length) {
+      galleryHtml = `
+        <div>
+          <div class="gallery">
+            <img class="gallery-main" id="galMainImg" src="${esc(photos[safeIdx])}" alt="${esc(it.name)}">
+            ${photos.length > 1 ? `<button class="gal-nav prev" id="galPrev">&#8249;</button><button class="gal-nav next" id="galNext">&#8250;</button>` : ''}
+            <span class="gal-counter">${safeIdx + 1} / ${photos.length}</span>
+          </div>
+          ${photos.length > 1 ? `<div class="gal-thumbs">${photos.map((p, i) => `<img class="gal-thumb${i === safeIdx ? ' active' : ''}" data-gidx="${i}" src="${esc(p)}" alt="">`).join('')}</div>` : ''}
+        </div>`;
+    } else {
+      galleryHtml = `<div class="gallery"><div class="gallery-empty">
+        <div>Фото нет в локальной базе</div>
+        ${it.ad_url ? `<a class="cta sec" href="${esc(it.ad_url)}" target="_blank" rel="noopener" style="max-width:220px">Открыть объявление ↗</a>` : ''}
+      </div></div>`;
+    }
+
+    const msg = buildInquiryMessage(it);
+    const waUrl = it.wa ? `https://wa.me/${it.wa}?text=${encodeURIComponent(msg)}` : '';
+    const tgUrl = it.tg ? `https://t.me/${it.tg}` : '';
+
+    const skipHtml = it.skip_note
+      ? `<div class="skip-callout${it.bucket === 'may_be_taken' ? ' taken' : ''}">${esc(it.skip_note)}</div>`
+      : '';
+
+    const videosHtml = (it.videos || []).length
+      ? `<div class="info-block"><div class="info-label">Видео-обзор</div>${it.videos.map(v => `<video class="video-player" controls preload="metadata" playsinline src="${esc(v)}"></video>`).join('')}</div>`
+      : '';
+
+    document.getElementById('rpContent').innerHTML = `
+      ${galleryHtml}
+      <div>
+        <div class="detail-price-row">
+          <div class="detail-price">${esc(it.price_text)}</div>
+          ${it.price_usd ? `<div class="detail-usd">${esc(it.price_usd)}</div>` : ''}
+        </div>
+        <h2 class="detail-h2" style="margin-top:4px">${esc(it.name)}</h2>
+        ${it.address ? `<div style="font-size:12.5px;color:var(--tx2);margin-top:3px">${esc(it.address)}</div>` : ''}
+        ${it.room_type ? `<div style="font-size:12px;color:var(--mut);margin-top:2px">${esc(it.room_type)}</div>` : ''}
+      </div>
+
+      ${skipHtml}
+
+      <div class="triage-grid">
+        <button class="tbtn${tr === 'like' ? ' on-like' : ''}" data-dact="like"><span>👍</span><span>Шортлист</span></button>
+        <button class="tbtn${tr === 'top' ? ' on-top' : ''}" data-dact="top"><span>★</span><span>Топ</span></button>
+        <button class="tbtn${tr === 'contact' ? ' on-contact' : ''}" data-dact="contact"><span>👀</span><span>Написать</span></button>
+        <button class="tbtn${tr === 'hide' ? ' on-hide' : ''}" data-dact="hide"><span>✕</span><span>${tr === 'hide' ? 'Вернуть' : 'Скрыть'}</span></button>
+      </div>
+
+      <div class="contact-box">
+        <div class="contact-head">
+          <span>Связаться напрямую</span>
+          <span>${esc(it.contact || 'Контакт')}</span>
+        </div>
+        <div class="cta-row">
+          ${waUrl ? `<a class="cta wa" href="${esc(waUrl)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${tgUrl ? `<a class="cta tg" href="${esc(tgUrl)}" target="_blank" rel="noopener">Telegram</a>` : ''}
+          ${it.ad_url ? `<a class="cta sec" href="${esc(it.ad_url)}" target="_blank" rel="noopener">Объявление ↗</a>` : ''}
+          ${it.maps ? `<a class="cta sec" href="${esc(it.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>` : ''}
+          <button class="cta sec" id="btnCopyMsg">Скопировать текст</button>
+        </div>
+      </div>
+
+      <div class="info-block">
+        <div class="info-label">Моя заметка (только в твоём браузере)</div>
+        <textarea class="note-area" id="detailNote" placeholder="Например: написать в пн, уточнить про стиралку и балкон...">${esc(state.notes[id] || '')}</textarea>
+      </div>
+
+      ${it.deposit ? `<div class="info-block"><div class="info-label">Залог и условия</div><div class="info-text">${esc(it.deposit)}</div></div>` : ''}
+      ${it.pros ? `<div class="info-block"><div class="info-label">Плюсы</div><div class="info-text">${esc(it.pros)}</div></div>` : ''}
+      ${it.cons ? `<div class="info-block"><div class="info-label">Минусы / на что смотреть</div><div class="info-text muted">${esc(it.cons)}</div></div>` : ''}
+      ${it.work ? `<div class="info-block"><div class="info-label">Рабочее место / Wi-Fi</div><div class="info-text muted">${esc(it.work)}</div></div>` : ''}
+      ${videosHtml}
+    `;
+
+    // Bind detail events
+    document.querySelectorAll('[data-dact]').forEach(btn => {
+      btn.addEventListener('click', () => setTriage(id, btn.dataset.dact));
+    });
+    const noteEl = document.getElementById('detailNote');
+    if (noteEl) {
+      noteEl.addEventListener('input', () => {
+        const v = noteEl.value.trim();
+        if (v) state.notes[id] = v; else delete state.notes[id];
+        saveState();
+      });
+    }
+    const copyBtn = document.getElementById('btnCopyMsg');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(msg).then(() => showToast('Сообщение скопировано'));
+      });
+    }
+    const gPrev = document.getElementById('galPrev');
+    const gNext = document.getElementById('galNext');
+    const gMain = document.getElementById('galMainImg');
+    if (gPrev) gPrev.addEventListener('click', () => { ui.galIdx = (ui.galIdx - 1 + photos.length) % photos.length; renderDetail(id); });
+    if (gNext) gNext.addEventListener('click', () => { ui.galIdx = (ui.galIdx + 1) % photos.length; renderDetail(id); });
+    if (gMain) gMain.addEventListener('click', () => openLightbox(photos, ui.galIdx));
+    document.querySelectorAll('.gal-thumb').forEach(th => {
+      th.addEventListener('click', () => { ui.galIdx = Number(th.dataset.gidx); renderDetail(id); });
+    });
+  }
+
+  // Lightbox
+  let lbPhotos = [], lbIdx = 0;
+  function openLightbox(photos, idx) {
+    lbPhotos = photos; lbIdx = idx;
+    updateLightbox();
+    document.getElementById('lightbox').hidden = false;
+  }
+  function updateLightbox() {
+    document.getElementById('lbImg').src = lbPhotos[lbIdx] || '';
+    document.getElementById('lbCnt').textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+  }
+  document.getElementById('lbClose').addEventListener('click', () => { document.getElementById('lightbox').hidden = true; });
+  document.getElementById('lbPrev').addEventListener('click', () => { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; updateLightbox(); });
+  document.getElementById('lbNext').addEventListener('click', () => { lbIdx = (lbIdx + 1) % lbPhotos.length; updateLightbox(); });
+  document.getElementById('lightbox').addEventListener('click', e => { if (e.target.id === 'lightbox') e.target.hidden = true; });
+
+  // Agents modal
+  function openAgents() {
+    document.getElementById('agentsCount').textContent = REALTORS.length;
+    document.getElementById('agentsBody').innerHTML = REALTORS.map(r => {
+      const msg = buildAgentMessage(r);
+      const wa = r.wa ? `https://wa.me/${r.wa}?text=${encodeURIComponent(msg)}` : '';
+      const tg = r.tg ? `https://t.me/${r.tg}` : '';
+      return `<div class="realtor-card">
+        <div class="realtor-top">
+          <div class="realtor-name">${esc(r.name)}</div>
+          <div style="font-size:11.5px;color:var(--mut)">${esc(r.channel)}</div>
+        </div>
+        <div class="realtor-note">${esc(r.note)}</div>
+        <div class="cta-row">
+          ${wa ? `<a class="cta wa" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+          ${tg ? `<a class="cta tg" href="${esc(tg)}" target="_blank" rel="noopener">Telegram</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('modalAgents').hidden = false;
+  }
+
+  // Export modal
+  function openExport() {
+    const picked = ITEMS.filter(it => ['top', 'like', 'contact'].includes(state.triage[it.id]));
+    const labels = { top: '★ ТОП', like: '👍 ШОРТЛИСТ', contact: '👀 НАПИСАТЬ' };
+    const lines = picked.length
+      ? picked.map(it => {
+          const tr = state.triage[it.id];
+          const note = state.notes[it.id] ? `\n  Заметка: ${state.notes[it.id]}` : '';
+          const link = it.wa ? `https://wa.me/${it.wa}` : (it.tg ? `https://t.me/${it.tg}` : it.ad_url);
+          return `[${labels[tr]}] #${it.num} ${it.name} — ${it.price_text}\n  ${it.zone_label}${link ? '\n  ' + link : ''}${note}`;
+        }).join('\n\n')
+      : 'Пока пусто — отметь варианты кнопками «Шортлист», «Топ» или «Написать».';
+    document.getElementById('exportText').value = lines;
+    document.getElementById('modalExport').hidden = false;
+  }
+
+  // Event bindings
+  document.getElementById('cardsList').addEventListener('click', e => {
+    const qbtn = e.target.closest('.qbtn');
+    if (qbtn) {
+      e.stopPropagation();
+      setTriage(qbtn.dataset.id, qbtn.dataset.act);
+      return;
+    }
+    const card = e.target.closest('.card');
+    if (card) openDetail(card.dataset.id, true);
+  });
+
+  document.getElementById('viewTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    ui.tab = btn.dataset.tab;
+    document.querySelectorAll('#viewTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    refreshAll();
+  });
+
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', () => {
+    ui.search = searchInput.value;
+    searchClear.hidden = !ui.search;
+    refreshAll();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    ui.search = '';
+    searchClear.hidden = true;
+    refreshAll();
+  });
+
+  document.getElementById('btnFilterToggle').addEventListener('click', () => {
+    const p = document.getElementById('filtersPanel');
+    p.hidden = !p.hidden;
+  });
+
+  document.getElementById('budgetPills').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if (!p) return;
+    ui.budget = Number(p.dataset.budget);
+    document.querySelectorAll('#budgetPills .pill').forEach(b => b.classList.toggle('active', b === p));
+    refreshAll();
+  });
+
+  document.getElementById('zonePills').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if (!p) return;
+    ui.zone = p.dataset.zone;
+    document.querySelectorAll('#zonePills .pill').forEach(b => b.classList.toggle('active', b === p));
+    refreshAll();
+  });
+
+  document.getElementById('flagPills').addEventListener('click', e => {
+    const p = e.target.closest('.pill');
+    if (!p) return;
+    const f = p.dataset.flag;
+    ui.flags[f] = !ui.flags[f];
+    p.classList.toggle('active', ui.flags[f]);
+    refreshAll();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    ui.sort = e.target.value;
+    refreshAll();
+  });
+
+  document.getElementById('btnResetFilters').addEventListener('click', () => {
+    ui.budget = 0; ui.zone = 'all'; ui.sort = 'smart'; ui.search = '';
+    ui.flags = { photos: false, zero_dep: false, desk: false, wa: false, hide_taken: true };
+    searchInput.value = ''; searchClear.hidden = true;
+    document.getElementById('sortSelect').value = 'smart';
+    document.querySelectorAll('#budgetPills .pill').forEach(b => b.classList.toggle('active', b.dataset.budget === '0'));
+    document.querySelectorAll('#zonePills .pill').forEach(b => b.classList.toggle('active', b.dataset.zone === 'all'));
+    document.querySelectorAll('#flagPills .pill').forEach(b => b.classList.toggle('active', b.dataset.flag === 'hide_taken'));
+    refreshAll();
+  });
+
+  document.getElementById('rpClose').addEventListener('click', closeDetail);
+  document.getElementById('btnTheme').addEventListener('click', () => applyTheme(state.theme === 'dark' ? 'light' : 'dark'));
+  document.getElementById('btnAgents').addEventListener('click', openAgents);
+  document.getElementById('btnExport').addEventListener('click', openExport);
+
+  document.getElementById('btnSettings').addEventListener('click', () => {
+    document.getElementById('inpDates').value = state.profile.dates || '';
+    document.getElementById('inpBudget').value = state.profile.budget || '';
+    document.getElementById('inpPrefs').value = state.profile.prefs || '';
+    document.getElementById('modalSettings').hidden = false;
+  });
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    state.profile.dates = document.getElementById('inpDates').value.trim();
+    state.profile.budget = document.getElementById('inpBudget').value.trim();
+    state.profile.prefs = document.getElementById('inpPrefs').value.trim();
+    saveState();
+    document.getElementById('modalSettings').hidden = true;
+    if (ui.selectedId) renderDetail(ui.selectedId);
+    showToast('Шаблон обновлён');
+  });
+
+  document.getElementById('btnCopyExport').addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('exportText').value)
+      .then(() => showToast('Шортлист скопирован'));
+  });
+  document.getElementById('btnDownloadJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'danang-housing-v2-backup.json';
+    a.click();
+  });
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => { document.getElementById(btn.dataset.close).hidden = true; });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(mb => {
+    mb.addEventListener('click', e => { if (e.target === mb) mb.hidden = true; });
+  });
+
+  // Mobile nav
+  document.getElementById('mobNav').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-mob]');
+    if (!btn) return;
+    const mode = btn.dataset.mob;
+    if (mode === 'agents') { openAgents(); return; }
+    document.querySelectorAll('#mobNav button').forEach(b => b.classList.toggle('active', b === btn));
+    if (mode === 'map') {
+      document.body.classList.add('mob-map');
+      setTimeout(() => map && map.invalidateSize(), 220);
+    } else {
+      document.body.classList.remove('mob-map');
+      if (mode === 'shortlist') {
+        ui.tab = 'shortlist';
+        document.querySelectorAll('#viewTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'shortlist'));
+        refreshAll();
+      } else if (mode === 'list' && ui.tab === 'shortlist') {
+        ui.tab = 'all';
+        document.querySelectorAll('#viewTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+        refreshAll();
+      }
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!document.getElementById('lightbox').hidden) { document.getElementById('lightbox').hidden = true; return; }
+      for (const id of ['modalSettings', 'modalAgents', 'modalExport']) {
+        if (!document.getElementById(id).hidden) { document.getElementById(id).hidden = true; return; }
+      }
+      if (ui.selectedId) closeDetail();
+    }
+  });
+
+  // Init Leaflet map
+  map = L.map('map', { zoomControl: true }).setView([16.0544, 108.2412], 13);
+  markersLayer = L.layerGroup().addTo(map);
+  applyTheme(state.theme);
+  refreshAll();
+})();
+</script>
+</body>
+</html>
