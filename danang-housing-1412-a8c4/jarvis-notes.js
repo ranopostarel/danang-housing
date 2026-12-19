@@ -1,4 +1,4 @@
-/* jarvis-notes.js 1.8 — drop-in виджет быстрых пометок, решений, сопряжения устройств и офлайн-очереди (IndexedDB + Web Locks).
+/* jarvis-notes.js 1.9 — drop-in виджет быстрых пометок, решений, сопряжения устройств и офлайн-очереди (IndexedDB + Web Locks).
    Без CDN, без секретов в коде.
    Подключение: первым в <head> — inline bootstrap (`cli.py snippet <id>`), в <body> —
    <script defer src="jarvis-notes.js" data-project="..." data-api-base="https://..." data-page-title="..." data-empty-card-text="..."></script>
@@ -331,51 +331,93 @@
     } catch (e) {}
     return false;
   }
-  function saveAuthToken(token, status) {
-    var tok = String(token || '').trim();
-    if (!tok) return clearAuthToken();
-    authToken = tok;
-    authStatus = status || 'active';
-    lastAuthFailure = null;
+  var authOpChain = Promise.resolve();
+  var authTokenSeq = 0;
+
+  function runAuthOp(fn) {
+    var next = authOpChain.then(function () {
+      return fn();
+    }, function () {
+      return fn();
+    });
+    authOpChain = next.then(function () {}, function () {});
+    return next;
+  }
+
+  function _persistAuthToken(tok, status, shouldBroadcast, expectedSeq) {
+    var st = status || 'active';
     var devTok = isDeviceToken(tok);
-    authMirroredToLs = !devTok;
     return Store.isIdbAvailable().then(function (idbOk) {
+      if (expectedSeq != null && expectedSeq !== authTokenSeq) return;
+      var mirrored;
       if (devTok && idbOk) {
         // v1.8 P0: device_token (wnd_) хранится строго в IndexedDB.auth, не зеркалируется в localStorage
-        authMirroredToLs = false;
+        mirrored = false;
         lsDel(KEY_LS);
       } else {
-        authMirroredToLs = lsSet(KEY_LS, tok);
+        mirrored = lsSet(KEY_LS, tok);
       }
+      authToken = tok;
+      authStatus = st;
+      authMirroredToLs = mirrored;
       return Store.putAuth({
         project_id: PROJECT,
         device_token: tok,
-        status: authStatus,
+        status: st,
         updated_at: Date.now(),
-        mirror_ls: authMirroredToLs
+        mirror_ls: mirrored
+      }).then(function () {
+        if (shouldBroadcast && (expectedSeq == null || expectedSeq === authTokenSeq)) {
+          broadcastSync({ auth: true });
+        }
       });
-    }).then(function () {
-      broadcastSync({ auth: true });
+    });
+  }
+
+  function saveAuthToken(token, status) {
+    var tok = String(token || '').trim();
+    if (!tok) return clearAuthToken();
+    var st = status || 'active';
+    var seq = ++authTokenSeq;
+    authToken = tok;
+    authStatus = st;
+    lastAuthFailure = null;
+    authMirroredToLs = !isDeviceToken(tok);
+    return runAuthOp(function () {
+      if (seq !== authTokenSeq) return;
+      return _persistAuthToken(tok, st, true, seq);
     });
   }
   function setAuthStatus(status) {
-    if (!authToken) return Promise.resolve();
-    authStatus = status || 'active';
-    return Store.putAuth({
-      project_id: PROJECT,
-      device_token: authToken,
-      status: authStatus,
-      updated_at: Date.now(),
-      mirror_ls: authMirroredToLs
+    if (!authToken) return runAuthOp(function () {});
+    var tok = authToken;
+    var st = status || 'active';
+    var seq = authTokenSeq;
+    authStatus = st;
+    return runAuthOp(function () {
+      if (seq !== authTokenSeq || authToken !== tok) return;
+      authStatus = st;
+      return Store.putAuth({
+        project_id: PROJECT,
+        device_token: tok,
+        status: st,
+        updated_at: Date.now(),
+        mirror_ls: authMirroredToLs
+      });
     });
   }
   function clearAuthToken() {
+    var seq = ++authTokenSeq;
     authToken = '';
     authStatus = '';
     authMirroredToLs = false;
     lsDel(KEY_LS);
-    return Store.delAuth(PROJECT).then(function () {
-      broadcastSync({ auth: true });
+    return runAuthOp(function () {
+      if (seq !== authTokenSeq) return;
+      lsDel(KEY_LS);
+      return Store.delAuth(PROJECT).then(function () {
+        if (seq === authTokenSeq) broadcastSync({ auth: true });
+      });
     });
   }
   function getKey() {
@@ -383,29 +425,37 @@
       var lk = lsGet(KEY_LS);
       if (lk) {
         if (lk !== authToken) {
-          authToken = lk;
-          authStatus = 'active';
-          lastAuthFailure = null;
           if (isDeviceToken(lk)) {
             saveAuthToken(lk, 'active');
           } else {
+            var putSeq = ++authTokenSeq;
+            authToken = lk;
+            authStatus = 'active';
+            lastAuthFailure = null;
             authMirroredToLs = true;
-            Store.putAuth({
-              project_id: PROJECT,
-              device_token: lk,
-              status: 'active',
-              updated_at: Date.now(),
-              mirror_ls: true
+            runAuthOp(function () {
+              if (putSeq !== authTokenSeq) return;
+              return Store.putAuth({
+                project_id: PROJECT,
+                device_token: lk,
+                status: 'active',
+                updated_at: Date.now(),
+                mirror_ls: true
+              });
             });
           }
         }
         return lk;
       }
       if (authToken && authMirroredToLs) {
+        var delSeq = ++authTokenSeq;
         authToken = '';
         authStatus = '';
         authMirroredToLs = false;
-        Store.delAuth(PROJECT);
+        runAuthOp(function () {
+          if (delSeq !== authTokenSeq) return;
+          return Store.delAuth(PROJECT);
+        });
         return '';
       }
     }
@@ -421,7 +471,7 @@
     }
     var h = location.hash || '';
     if (!h) {
-      if (LS_OK) {
+      if (!staged && LS_OK) {
         var existing = lsGet(KEY_LS);
         if (existing) { authToken = existing; authMirroredToLs = !isDeviceToken(existing); }
       }
@@ -442,7 +492,7 @@
       }
     }
     if (!seen) {
-      if (LS_OK) {
+      if (!staged && LS_OK) {
         var ex = lsGet(KEY_LS);
         if (ex) { authToken = ex; authMirroredToLs = !isDeviceToken(ex); }
       }
@@ -2029,38 +2079,50 @@
   }
 
   function hydrateFromStore() {
-    return Store.migrateFallback().then(function () {
-      return Store.getAuth(PROJECT);
-    }).then(function (idbAuth) {
-      var lk = LS_OK ? lsGet(KEY_LS) : null;
-      if (lk) {
-        if (isDeviceToken(lk)) {
-          var st = (idbAuth && idbAuth.device_token === lk && idbAuth.status) ? idbAuth.status : 'active';
-          return saveAuthToken(lk, st);
-        }
-        authToken = lk;
-        authMirroredToLs = true;
-        authStatus = (idbAuth && idbAuth.device_token === lk && idbAuth.status) ? idbAuth.status : 'active';
-        if (!idbAuth || idbAuth.device_token !== lk) {
-          return Store.putAuth({
-            project_id: PROJECT,
-            device_token: lk,
-            status: authStatus,
-            updated_at: Date.now(),
-            mirror_ls: true
-          });
-        }
-      } else if (idbAuth && idbAuth.device_token) {
-        if (LS_OK && idbAuth.mirror_ls) {
+    return runAuthOp(function () {
+      var seqBefore = authTokenSeq;
+      return Store.migrateFallback().then(function () {
+        return Promise.all([Store.getAuth(PROJECT), Store.isIdbAvailable()]);
+      }).then(function (pair) {
+        if (seqBefore !== authTokenSeq) return;
+        var idbAuth = pair[0];
+        var idbOk = pair[1];
+        var lk = LS_OK ? lsGet(KEY_LS) : null;
+        if (lk) {
+          if (isDeviceToken(lk)) {
+            var st = (idbAuth && idbAuth.device_token === lk && idbAuth.status) ? idbAuth.status : 'active';
+            return _persistAuthToken(lk, st, true, seqBefore);
+          }
+          authToken = lk;
+          authMirroredToLs = true;
+          authStatus = (idbAuth && idbAuth.device_token === lk && idbAuth.status) ? idbAuth.status : 'active';
+          if (!idbAuth || idbAuth.device_token !== lk) {
+            return Store.putAuth({
+              project_id: PROJECT,
+              device_token: lk,
+              status: authStatus,
+              updated_at: Date.now(),
+              mirror_ls: true
+            });
+          }
+        } else if (idbAuth && idbAuth.device_token) {
+          if (LS_OK && idbAuth.mirror_ls) {
+            authToken = '';
+            authStatus = '';
+            authMirroredToLs = false;
+            return Store.delAuth(PROJECT);
+          }
+          authToken = idbAuth.device_token;
+          authStatus = idbAuth.status || 'active';
+          authMirroredToLs = false;
+        } else if (LS_OK || idbOk) {
+          // v1.9 P2: если ключа нет ни в LS, ни в IDB (например, clearAuthToken() в соседней вкладке),
+          // синхронно сбрасываем RAM-состояние wnd_-вкладки без reload().
           authToken = '';
           authStatus = '';
           authMirroredToLs = false;
-          return Store.delAuth(PROJECT);
         }
-        authToken = idbAuth.device_token;
-        authStatus = idbAuth.status || 'active';
-        authMirroredToLs = false;
-      }
+      });
     }).then(function () {
       return syncOutboxCache();
     });
@@ -2105,7 +2167,7 @@
   }
 
   var PUBLIC_API = {
-    version: '1.8',
+    version: '1.9',
     reload: loadNotes,
     ready: function () { return readyPromise; },
     hasKey: function () { return !!getKey(); },
