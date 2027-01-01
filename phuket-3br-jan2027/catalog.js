@@ -543,12 +543,36 @@
       var avail = isAvailableInMode(item, mode);
       var over = isOverCapInMode(item, mode);
       var isSel = item.id === state.selectedId;
-      var photo = item.photos && item.photos.length ? item.photos[0] : null;
+      var photos = Array.isArray(item.photos) ? item.photos : [];
+      var pIdx = state.photoIdx[item.id] || 0;
+      if (pIdx >= photos.length) pIdx = 0;
+      var photo = photos.length ? photos[pIdx] : null;
       var ratingStr = item.reviews ? ("★ " + item.rating) : item.rating;
 
-      var mediaHtml = photo
-        ? '<img class="lcard-img" src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async">'
-        : '<div class="lcard-placeholder"><strong>' + esc(item.source) + '</strong><span>Прямой каталог · ждём январскую ставку</span></div>';
+      var mediaHtml = "";
+      if (photo) {
+        var dotsHtml = photos.length > 1
+          ? '<div class="lcard-mdots" aria-hidden="true">' +
+              photos.map(function (_s, di) {
+                return '<span class="lcard-mdot' + (di === pIdx ? " is-active" : "") + '"></span>';
+              }).join("") +
+            '</div>' +
+            '<span class="lcard-mcount">' + (pIdx + 1) + '/' + photos.length + '</span>' +
+            '<div class="lcard-mnav">' +
+              '<button type="button" class="lcard-marr" data-action="prev-photo" data-lot-id="' + esc(item.id) + '" aria-label="Предыдущее фото">' +
+                '<svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>' +
+              '</button>' +
+              '<button type="button" class="lcard-marr" data-action="next-photo" data-lot-id="' + esc(item.id) + '" aria-label="Следующее фото">' +
+                '<svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>' +
+              '</button>' +
+            '</div>'
+          : "";
+        mediaHtml =
+          '<img class="lcard-img" src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async">' +
+          dotsHtml;
+      } else {
+        mediaHtml = '<div class="lcard-placeholder"><strong>' + esc(item.source) + '</strong><span>Прямой каталог · ждём январскую ставку</span></div>';
+      }
 
       var priceHtml = p
         ? '<div><span class="lcard-usd">' + esc(fmtUsd(p)) + '</span><span class="lcard-pp">' + esc(fmtUsd(pp)) + '/чел.</span></div>'
@@ -559,7 +583,7 @@
           ' data-select-lot="' + esc(item.id) + '"' +
           ' data-note-card="' + esc(item.id) + '"' +
           ' data-note-title="#' + item.rank + ' ' + esc(item.name) + '">' +
-          '<div class="lcard-media">' + mediaHtml + '</div>' +
+          '<div class="lcard-media" data-lot-id="' + esc(item.id) + '">' + mediaHtml + '</div>' +
           '<div class="lcard-body">' +
             '<div class="lcard-meta">' +
               '<span>#' + item.rank + ' · ' + esc(item.areaLabel) + ' · ' + esc(fmtKm(item.distKm)) + '</span>' +
@@ -699,8 +723,27 @@
     var item = DATA.listings.find(function (x) { return x.id === lotId; });
     if (!item || !item.photos || item.photos.length < 2) return;
     var cur = state.photoIdx[lotId] || 0;
-    state.photoIdx[lotId] = (cur + delta + item.photos.length) % item.photos.length;
-    renderInspector(getFilteredListings());
+    var next = (cur + delta + item.photos.length) % item.photos.length;
+    state.photoIdx[lotId] = next;
+    preloadNeighbors(item.photos, next);
+
+    // Update list card preview in-place without re-rendering whole grid
+    if (listGridEl) {
+      var cardMedia = listGridEl.querySelector('.lcard-media[data-lot-id="' + lotId + '"]');
+      if (cardMedia) {
+        var img = cardMedia.querySelector(".lcard-img");
+        if (img) img.src = item.photos[next];
+        var cnt = cardMedia.querySelector(".lcard-mcount");
+        if (cnt) cnt.textContent = (next + 1) + "/" + item.photos.length;
+        cardMedia.querySelectorAll(".lcard-mdot").forEach(function (d, i) {
+          d.classList.toggle("is-active", i === next);
+        });
+      }
+    }
+
+    if (state.selectedId === lotId) {
+      renderInspector(getFilteredListings());
+    }
   }
 
   function stepLot(delta) {
@@ -881,6 +924,7 @@
 
     var cardEl = ev.target.closest("[data-select-lot]");
     if (cardEl && !ev.target.closest("a, button")) {
+      if (Date.now() < suppressClickUntil) return;
       selectListing(cardEl.getAttribute("data-select-lot"), { pan: false });
       return;
     }
@@ -938,12 +982,12 @@
     }
   });
 
-  /* Touch swipe on inspector photo & lightbox */
+  /* Touch swipe on inspector photo, list card preview & lightbox */
   var touchStart = null;
   document.addEventListener("touchstart", function (ev) {
     if (!ev.touches || ev.touches.length !== 1) return;
     var t = ev.touches[0];
-    var media = ev.target.closest(".rp-media[data-lot-id]");
+    var media = ev.target.closest(".rp-media[data-lot-id], .lcard-media[data-lot-id]");
     var inLb = state.lightbox && ev.target.closest("#lightbox-stage");
     if (!media && !inLb) { touchStart = null; return; }
     touchStart = { x: t.clientX, y: t.clientY, lotId: media ? media.getAttribute("data-lot-id") : null, inLb: Boolean(inLb) };
