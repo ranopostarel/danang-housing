@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T15:26:00+07:00",
+  "updated_at": "2027-01-01T15:33:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 15,
+    "replied": 16,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "r145_66822566388",
+      "name": "Phuket Agency (R145 #3)",
+      "channel": "WhatsApp",
+      "contact": "+66822566388",
+      "tone": "bad",
+      "status_label": "Отказ",
+      "last_reply_at": "2027-01-01T15:30:00+07:00",
+      "summary": "Отказ: не занимаются краткосрочной арендой в таком формате и бюджете (34–40 тыс. бат на 13–20.01), посоветовали Airbnb. Контакт закрыт.",
+      "options": []
+    },
     {
       "id": "andaman_riviera",
       "name": "Andaman Riviera",
