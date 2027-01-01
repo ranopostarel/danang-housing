@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T16:52:00+07:00",
+  "updated_at": "2027-01-01T20:00:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 17,
+    "replied": 18,
     "options_total": 1
   },
   "talks": [
@@ -200,6 +200,17 @@
       "status_label": "Ждём ответ",
       "last_reply_at": "2027-01-01T11:05:00+07:00",
       "summary": "Автоответ со ссылкой на онлайн-подбор domavilo.com; ждём живой ответ менеджера.",
+      "options": []
+    },
+    {
+      "id": "get_your_phuket",
+      "name": "Get Your Phuket (Cherngtalay)",
+      "channel": "WhatsApp",
+      "contact": "+66835935005",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T10:58:00+07:00",
+      "summary": "В WhatsApp ответил только бот-ассистент (передали менеджеру, сослались на пик праздников). После 2/2 касаний и обновления бюджета до 34–40 тыс. бат менеджер не ответил — автодожим закрыт. Альтернативный канал: Telegram @getyourphuket.",
       "options": []
     }
   ],
