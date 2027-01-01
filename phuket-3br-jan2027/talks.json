@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T11:19:30+07:00",
+  "updated_at": "2027-01-01T11:22:00+07:00",
   "stats": {
     "wa_delivered": 25,
     "tg_delivered": 10,
-    "replied": 2,
+    "replied": 6,
     "options_total": 0
   },
   "talks": [
@@ -27,6 +27,50 @@
       "status_label": "Нет мест",
       "last_reply_at": "2027-01-01T11:18:00+07:00",
       "summary": "Отказ: нет 3BR в бюджете на 13–20.01 (у агентства минимальный ценник от 1 млн бат). Контакт закрыт.",
+      "options": []
+    },
+    {
+      "id": "propertyscout",
+      "name": "PropertyScout Phuket",
+      "channel": "WhatsApp",
+      "contact": "+66922643444",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T11:20:00+07:00",
+      "summary": "Работают только от 12 мес. (1 мес. от 150 000 бат). Отправлен вопрос про партнёров/коллег по посуточной аренде 3BR до 66 000 бат.",
+      "options": []
+    },
+    {
+      "id": "holycowphuket",
+      "name": "Holy Cow Phuket",
+      "channel": "Telegram",
+      "contact": "@HolyCowPhuket",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T11:05:00+07:00",
+      "summary": "В Сурине/Банг Тао 3BR на 13–20.01 нет (предложили 2BR+диван Panora Surin за $1 592 — не подходит). Запрошены 3BR в Чернгталае/Пасаке/Камале или у партнёров до $1 950.",
+      "options": []
+    },
+    {
+      "id": "optimistka_pm",
+      "name": "Ирина (@Optimistka_PM)",
+      "channel": "Telegram",
+      "contact": "@Optimistka_PM",
+      "tone": "neutral",
+      "status_label": "Ждём ответ",
+      "last_reply_at": "2027-01-01T10:54:00+07:00",
+      "summary": "Не риелтор в этом районе, но переслала запрос знакомым риелторам — напишет, если появятся варианты.",
+      "options": []
+    },
+    {
+      "id": "vitaliiprav",
+      "name": "Z4Realty / Виталий (@VitaliiPrav)",
+      "channel": "Telegram",
+      "contact": "@VitaliiPrav",
+      "tone": "neutral",
+      "status_label": "Ждём ответ",
+      "last_reply_at": "2027-01-01T11:05:00+07:00",
+      "summary": "Автоответ со ссылкой на онлайн-подбор domavilo.com; ждём живой ответ менеджера.",
       "options": []
     }
   ],
