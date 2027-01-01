@@ -1,0 +1,164 @@
+{
+  "updated_at": "2027-01-01T11:07:00+07:00",
+  "stats": {
+    "wa_delivered": 13,
+    "tg_delivered": 10,
+    "replied": 1,
+    "options_total": 0
+  },
+  "talks": [
+    {
+      "id": "villasia",
+      "name": "Villasia (Bang Tao)",
+      "channel": "WhatsApp",
+      "contact": "+66808895604",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T11:06:00+07:00",
+      "summary": "Отказ: только люксовые виллы с персоналом, 3BR в бюджете до $1 950–$2 000 на 13–20.01 нет. Контакт закрыт.",
+      "options": []
+    }
+  ],
+  "wa_delivered": [
+    {
+      "id": "getyourphuket",
+      "name": "GetYourPhuket (Cherngtalay)",
+      "contact": "+66835935005",
+      "ts": "2027-01-01T10:54:38.929914+07:00"
+    },
+    {
+      "id": "laguna_surin",
+      "name": "Laguna Surin Local Mgmt",
+      "contact": "+66925828070",
+      "ts": "2027-01-01T10:56:04.758642+07:00"
+    },
+    {
+      "id": "phuket_property_group_1",
+      "name": "Phuket Property Group (Cherngtalay #1)",
+      "contact": "+66990787103",
+      "ts": "2027-01-01T10:56:23.962463+07:00"
+    },
+    {
+      "id": "phuket_property_group_2",
+      "name": "Phuket Property Group (Cherngtalay #2)",
+      "contact": "+66640525905",
+      "ts": "2027-01-01T10:56:43.211896+07:00"
+    },
+    {
+      "id": "phuketproperty_com",
+      "name": "PhuketProperty.com",
+      "contact": "+66992596525",
+      "ts": "2027-01-01T10:57:15.577072+07:00"
+    },
+    {
+      "id": "villasia",
+      "name": "Villasia (Bang Tao)",
+      "contact": "+66808895604",
+      "ts": "2027-01-01T10:59:08.859193+07:00"
+    },
+    {
+      "id": "andaman_riviera",
+      "name": "Andaman Riviera",
+      "contact": "+66629699529",
+      "ts": "2027-01-01T11:00:16.878272+07:00"
+    },
+    {
+      "id": "r145_66620780800",
+      "name": "Phuket Agency (R145 #1)",
+      "contact": "+66620780800",
+      "ts": "2027-01-01T11:01:38.258236+07:00"
+    },
+    {
+      "id": "r145_66821077912",
+      "name": "Phuket Agency (R145 #2)",
+      "contact": "+66821077912",
+      "ts": "2027-01-01T11:01:57.508305+07:00"
+    },
+    {
+      "id": "r145_66822566388",
+      "name": "Phuket Agency (R145 #3)",
+      "contact": "+66822566388",
+      "ts": "2027-01-01T11:02:16.857044+07:00"
+    },
+    {
+      "id": "r145_66952791680",
+      "name": "Phuket Agency (R145 #5)",
+      "contact": "+66952791680",
+      "ts": "2027-01-01T11:02:53.411143+07:00"
+    },
+    {
+      "id": "r145_66946649764",
+      "name": "Phuket Agency (R145 #9)",
+      "contact": "+66946649764",
+      "ts": "2027-01-01T11:04:46.602611+07:00"
+    },
+    {
+      "id": "r145_66993582318",
+      "name": "Phuket Agency (R145 #11)",
+      "contact": "+66993582318",
+      "ts": "2027-01-01T11:05:23.215045+07:00"
+    }
+  ],
+  "tg_delivered": [
+    {
+      "id": "optimistka_pm",
+      "name": "Ирина (виллы, Свои на Пхукете)",
+      "contact": "@Optimistka_PM",
+      "ts": "2027-01-01T10:53:54.285932+07:00"
+    },
+    {
+      "id": "fanrich",
+      "name": "Фанис Сафиуллин (брокер, Свои на Пхукете)",
+      "contact": "@Fanrich",
+      "ts": "2027-01-01T10:54:00.114528+07:00"
+    },
+    {
+      "id": "albinaratnikova",
+      "name": "Альбина (жильё, Свои на Пхукете)",
+      "contact": "@AlbinaRatnikova",
+      "ts": "2027-01-01T10:54:03.659701+07:00"
+    },
+    {
+      "id": "bulldogtravel",
+      "name": "Bulldog Travel (дома/кв, Свои на Пхукете)",
+      "contact": "@BullDogTravel",
+      "ts": "2027-01-01T10:54:07.149333+07:00"
+    },
+    {
+      "id": "laguna_surin",
+      "name": "Laguna Surin Mgmt",
+      "contact": "@laguna_surin",
+      "ts": "2027-01-01T10:54:10.694984+07:00"
+    },
+    {
+      "id": "holycowphuket",
+      "name": "Holy Cow Phuket",
+      "contact": "@HolyCowPhuket",
+      "ts": "2027-01-01T11:05:19.352644+07:00"
+    },
+    {
+      "id": "villacarte_sales",
+      "name": "VillaCarte (Вилла Карт)",
+      "contact": "@VillaCarte_Sales",
+      "ts": "2027-01-01T11:05:22.901085+07:00"
+    },
+    {
+      "id": "credotour",
+      "name": "Credo Tour (Villas Dept)",
+      "contact": "@Credotour",
+      "ts": "2027-01-01T11:05:29.911341+07:00"
+    },
+    {
+      "id": "vitaliiprav",
+      "name": "Z4Realty / Виталий (@ArendaVillaPhuket)",
+      "contact": "@VitaliiPrav",
+      "ts": "2027-01-01T11:05:33.502572+07:00"
+    },
+    {
+      "id": "palex71",
+      "name": "Direct Host @PAlex71 (Laguna Townhouse)",
+      "contact": "@PAlex71",
+      "ts": "2027-01-01T11:05:37.052950+07:00"
+    }
+  ]
+}
