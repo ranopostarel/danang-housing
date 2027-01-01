@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T15:13:00+07:00",
+  "updated_at": "2027-01-01T15:26:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 14,
+    "replied": 15,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "andaman_riviera",
+      "name": "Andaman Riviera",
+      "channel": "WhatsApp",
+      "contact": "+66629699529",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T15:25:00+07:00",
+      "summary": "Вилл в проекте Andaman City нет. Запросили 3BR-апартаменты, таунхаусы или другие объекты у команды/партнёров в Банг Тао, Чернгталае, Сурине, Камале, Таланге, Кату или Си Сунтоне в бюджете 34 000–40 000 бат all-in на 13–20.01.",
+      "options": []
+    },
     {
       "id": "villacarte",
       "name": "VillaCarte (Ирина)",
