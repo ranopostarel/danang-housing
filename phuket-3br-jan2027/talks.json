@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:12:00+07:00",
+  "updated_at": "2027-01-01T15:13:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
@@ -23,10 +23,10 @@
       "name": "Lofty Villas (#2)",
       "channel": "WhatsApp",
       "contact": "+66995875239",
-      "tone": "warn",
-      "status_label": "Дожим отправлен",
-      "last_reply_at": "2027-01-01T14:46:00+07:00",
-      "summary": "Прислали 4 ссылки на 13–20.01 без цен (Naithon house, Oxygen A3/A4, Panora G701). Запросили подтверждение цены до 34–40 тыс. бат all-in, расчёт коммуналки/депозита или более доступные аналоги.",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T15:09:00+07:00",
+      "summary": "Подходящих 3BR вариантов на 13–20.01 в бюджете до 40 000 бат (включая Thalang, Kathu, Si Sunthon) нет. Поиск по контакту закрыт.",
       "options": []
     },
     {
