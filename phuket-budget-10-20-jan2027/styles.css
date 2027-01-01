@@ -1612,3 +1612,140 @@ body.has-inspector .listview {
     transition: none !important;
   }
 }
+
+
+/* === Multi-Platform Badges & Interactive Likes / Picks / Notes === */
+.cdot-like { background: #e11d48; }
+
+.pick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pick-bar-sm {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--fill);
+  color: var(--tx);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pick-btn:hover {
+  background: var(--fill2, rgba(0, 0, 0, 0.08));
+}
+
+.pick-like.is-on {
+  background: #ffe4e6;
+  border-color: #fda4af;
+  color: #be123c;
+}
+
+.pick-choose.is-on {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.pick-skip.is-on {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+  color: #374151;
+}
+
+.pick-note {
+  margin-left: auto;
+  color: var(--ac);
+}
+
+.lcard.is-pick-like {
+  box-shadow: 0 0 0 2px #fda4af, var(--sh);
+}
+
+.lcard.is-pick-choose {
+  box-shadow: 0 0 0 2px #4ade80, var(--sh);
+}
+
+.lcard.is-pick-skip {
+  opacity: 0.48;
+}
+
+.lcard-src {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.src-airbnb { background: rgba(225, 29, 72, 0.88); color: #fff; }
+.src-booking { background: rgba(0, 53, 128, 0.90); color: #fff; }
+.src-agoda { background: rgba(79, 70, 229, 0.88); color: #fff; }
+.src-renthub { background: rgba(15, 118, 110, 0.90); color: #fff; }
+
+.rtag.src-pill { font-weight: 600; }
+
+.pin.pin-pick-like {
+  box-shadow: 0 0 0 3px #e11d48, 0 2px 6px rgba(0, 0, 0, 0.32);
+  transform: scale(1.18);
+}
+
+.pin.pin-pick-choose {
+  box-shadow: 0 0 0 3px #16a34a, 0 2px 6px rgba(0, 0, 0, 0.32);
+  transform: scale(1.24);
+}
+
+.pin.pin-pick-skip {
+  opacity: 0.38;
+}
+
+.vsw-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lp-foot-links {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.lp-ext-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}

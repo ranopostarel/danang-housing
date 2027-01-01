@@ -8,20 +8,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2f2f6">
-<title>Пхукет · Бюджетное жильё (10–20.01)</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<title>Пхукет · Жильё 10–20.01 (все площадки)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="map">
   <!-- Full-screen Map Layer -->
-  <div id="mapwrap" aria-label="Карта бюджетного жилья на Пхукете">
+  <div id="mapwrap" aria-label="Карта жилья на Пхукете">
     <div id="map"></div>
   </div>
 
   <!-- Mobile Top Floating Bar (< 768px) -->
   <header class="mbar" data-layer="chrome" aria-label="Навигация">
     <span class="mbar-brand">Пхукет · 10–20.01</span>
-    <span class="brand-meta">10н · 1 гость</span>
+    <span class="brand-meta" id="mob-meta">10н · до $500</span>
     <button type="button" class="mbar-flt" id="mob-filter-open" aria-label="Открыть фильтры">
       <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
       <span>Фильтры</span>
@@ -32,8 +32,8 @@
   <!-- Left Floating Panel (Filters & Search) -->
   <aside class="lp" id="left-panel" data-layer="chrome" aria-label="Фильтры подборки">
     <div class="brandrow">
-      <h1 class="brand">Пхукет · Бюджет</h1>
-      <span class="brand-meta" id="brand-dates">10–20.01 · 10н</span>
+      <h1 class="brand">Пхукет · 10–20.01</h1>
+      <span class="brand-meta" id="brand-dates">10н · 1 гость</span>
       <button type="button" class="lp-close" id="mob-filter-close" aria-label="Закрыть фильтры">
         <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -41,35 +41,95 @@
 
     <label class="searchbox">
       <svg class="ic search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
-      <input type="search" id="search-input" class="search-in" placeholder="Студия, район, пляж" autocomplete="off">
+      <input type="search" id="search-input" class="search-in" placeholder="Название, район, площадка" autocomplete="off">
     </label>
 
     <div class="statline" data-numeric="true">
-      <strong id="stat-shown">15 лотов</strong>
-      <span id="stat-onmap">15 на карте</span>
+      <strong id="stat-shown">51 лот</strong>
+      <span id="stat-onmap">51 на карте</span>
       <span class="stat-sep">·</span>
-      <span id="stat-minpp">от $169/чел.</span>
+      <span id="stat-minpp">от $13/ночь</span>
     </div>
+
+    <section class="fsec" aria-label="Мой выбор">
+      <div class="fsec-hd">
+        <span class="fsec-title">Мой выбор</span>
+        <span class="fsec-meta">лайки и отбор</span>
+      </div>
+      <div class="chips" id="pick-chips">
+        <button type="button" class="chip" data-pick="active" aria-pressed="true">
+          <span>Актуальные</span>
+          <span class="chip-n" data-count-pick="active">0</span>
+        </button>
+        <button type="button" class="chip" data-pick="liked" aria-pressed="false">
+          <span class="cdot cdot-like" aria-hidden="true"></span>
+          <span>Избранное</span>
+          <span class="chip-n" data-count-pick="liked">0</span>
+        </button>
+        <button type="button" class="chip" data-pick="chosen" aria-pressed="false">
+          <span class="cdot cdot-ok" aria-hidden="true"></span>
+          <span>Беру</span>
+          <span class="chip-n" data-count-pick="chosen">0</span>
+        </button>
+        <button type="button" class="chip" data-pick="all" aria-pressed="false">
+          <span>Все (с ✕)</span>
+          <span class="chip-n" data-count-pick="all">0</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fsec" aria-label="Площадка">
+      <div class="fsec-hd">
+        <span class="fsec-title">Площадка</span>
+        <span class="fsec-meta">4 источника</span>
+      </div>
+      <div class="chips" id="source-chips">
+        <button type="button" class="chip" data-source="all" aria-pressed="true">
+          <span>Все</span>
+          <span class="chip-n" data-count-source="all">0</span>
+        </button>
+        <button type="button" class="chip" data-source="airbnb" aria-pressed="false">
+          <span>Airbnb</span>
+          <span class="chip-n" data-count-source="airbnb">0</span>
+        </button>
+        <button type="button" class="chip" data-source="booking" aria-pressed="false">
+          <span>Booking</span>
+          <span class="chip-n" data-count-source="booking">0</span>
+        </button>
+        <button type="button" class="chip" data-source="agoda" aria-pressed="false">
+          <span>Agoda</span>
+          <span class="chip-n" data-count-source="agoda">0</span>
+        </button>
+        <button type="button" class="chip" data-source="renthub" aria-pressed="false">
+          <span>RentHub</span>
+          <span class="chip-n" data-count-source="renthub">0</span>
+        </button>
+      </div>
+    </section>
 
     <section class="fsec" aria-label="Бюджет">
       <div class="fsec-hd">
-        <span class="fsec-title">Бюджет</span>
-        <span class="fsec-meta">цель до $500</span>
+        <span class="fsec-title">Бюджет за 10 ночей</span>
+        <span class="fsec-meta">до $500</span>
       </div>
       <div class="chips" id="budget-chips">
-        <button type="button" class="chip" data-budget="within_cap" aria-pressed="true">
-          <span>До $450</span>
-          <span class="chip-n" data-count-budget="within_cap">15</span>
+        <button type="button" class="chip" data-budget="all" aria-pressed="true">
+          <span>Все ≤ $500</span>
+          <span class="chip-n" data-count-budget="all">0</span>
         </button>
-        <button type="button" class="chip" data-budget="target" aria-pressed="false">
+        <button type="button" class="chip" data-budget="under300" aria-pressed="false">
           <span class="cdot cdot-ok" aria-hidden="true"></span>
-          <span>До $350</span>
-          <span class="chip-n" data-count-budget="target">12</span>
+          <span>До $300</span>
+          <span class="chip-n" data-count-budget="under300">0</span>
         </button>
-        <button type="button" class="chip" data-budget="over_cap" aria-pressed="false">
-          <span class="cdot cdot-bad" aria-hidden="true"></span>
-          <span>$451–$500</span>
-          <span class="chip-n" data-count-budget="over_cap">13</span>
+        <button type="button" class="chip" data-budget="mid" aria-pressed="false">
+          <span class="cdot cdot-warn" aria-hidden="true"></span>
+          <span>$301–$400</span>
+          <span class="chip-n" data-count-budget="mid">0</span>
+        </button>
+        <button type="button" class="chip" data-budget="upper" aria-pressed="false">
+          <span>$401–$500</span>
+          <span class="chip-n" data-count-budget="upper">0</span>
         </button>
       </div>
     </section>
@@ -77,20 +137,24 @@
     <section class="fsec" aria-label="Формат">
       <div class="fsec-hd">
         <span class="fsec-title">Формат</span>
-        <span class="fsec-meta">1 гость · 10 ночей</span>
+        <span class="fsec-meta">без хостелов</span>
       </div>
       <div class="chips" id="format-chips">
         <button type="button" class="chip" data-format="all" aria-pressed="true">
-          <span>Все целиком</span>
-          <span class="chip-n" data-count-format="all">20</span>
+          <span>Все</span>
+          <span class="chip-n" data-count-format="all">0</span>
         </button>
         <button type="button" class="chip" data-format="whole" aria-pressed="false">
-          <span>Студия / 1BR</span>
-          <span class="chip-n" data-count-format="whole">10</span>
+          <span>Студия / апарты</span>
+          <span class="chip-n" data-count-format="whole">0</span>
+        </button>
+        <button type="button" class="chip" data-format="hotel" aria-pressed="false">
+          <span>Отель</span>
+          <span class="chip-n" data-count-format="hotel">0</span>
         </button>
         <button type="button" class="chip" data-format="house" aria-pressed="false">
-          <span>Домик / бунгало / отель</span>
-          <span class="chip-n" data-count-format="house">10</span>
+          <span>Домик / бунгало</span>
+          <span class="chip-n" data-count-format="house">0</span>
         </button>
       </div>
     </section>
@@ -103,29 +167,34 @@
       <div class="chips" id="area-chips">
         <button type="button" class="chip" data-area="all" aria-pressed="true">
           <span>Все</span>
-          <span class="chip-n" data-count-area="all">20</span>
+          <span class="chip-n" data-count-area="all">0</span>
         </button>
         <button type="button" class="chip" data-area="north_west" aria-pressed="false">
           <span class="cdot cdot-ct" aria-hidden="true"></span>
-          <span>Банг Тао / Май Кхао / Най Янг</span>
-          <span class="chip-n" data-count-area="north_west">10</span>
+          <span>Банг Тао / Таланг / Май Кхао</span>
+          <span class="chip-n" data-count-area="north_west">0</span>
         </button>
         <button type="button" class="chip" data-area="town" aria-pressed="false">
           <span class="cdot cdot-bt" aria-hidden="true"></span>
-          <span>Пхукет-Таун / Вичит</span>
-          <span class="chip-n" data-count-area="town">6</span>
+          <span>Пхукет-Таун / Кату / Вичит</span>
+          <span class="chip-n" data-count-area="town">0</span>
         </button>
         <button type="button" class="chip" data-area="south_west" aria-pressed="false">
           <span class="cdot cdot-ok" aria-hidden="true"></span>
-          <span>Раваи / Чалонг / Патонг</span>
-          <span class="chip-n" data-count-area="south_west">4</span>
+          <span>Патонг / Раваи / Чалонг</span>
+          <span class="chip-n" data-count-area="south_west">0</span>
         </button>
       </div>
     </section>
 
-    <div class="lp-foot">
-      <a class="lp-link" href="https://www.booking.com/searchresults.html?ss=Phuket&checkin=2027-01-10&checkout=2027-01-20&group_adults=1&no_rooms=1&selected_currency=USD&order=price" target="_blank" rel="noopener">Booking.com (USD)</a>
-      <span class="lp-total" id="lp-total-count">28 в базе</span>
+    <div class="lp-foot lp-foot-links">
+      <div class="lp-ext-row">
+        <a class="lp-link" href="https://www.booking.com/searchresults.html?ss=Phuket&checkin=2027-01-10&checkout=2027-01-20&group_adults=1&no_rooms=1&selected_currency=USD&order=price" target="_blank" rel="noopener">Booking</a>
+        <a class="lp-link" href="https://www.agoda.com/search?city=16056&checkIn=2027-01-10&los=10&rooms=1&adults=1&currency=USD&priceTo=50" target="_blank" rel="noopener">Agoda</a>
+        <a class="lp-link" href="https://www.renthub.in.th/en/short-term-rental/phuket" target="_blank" rel="noopener">RentHub</a>
+        <a class="lp-link" href="https://www.trip.com/hotels/list?city=725&checkin=2027-01-10&checkout=2027-01-20&adult=1&crn=1&curr=USD" target="_blank" rel="noopener">Trip.com</a>
+      </div>
+      <span class="lp-total" id="lp-total-count">51 в базе</span>
     </div>
   </aside>
 
@@ -138,25 +207,26 @@
   <main class="listview" id="list-view" aria-label="Список вариантов" hidden>
     <div class="lv-head">
       <div class="lv-head-left">
-        <h2 class="lv-title">Пхукет · Бюджет · 10–20.01</h2>
-        <span class="lv-sub" id="lv-sub">15 лотов · цель ≤ $1 000 · буфер до $1 200</span>
+        <h2 class="lv-title">Пхукет · 10–20.01 (все площадки)</h2>
+        <span class="lv-sub" id="lv-sub">51 вариант · Airbnb, Booking, Agoda, RentHub · до $500</span>
       </div>
       <div class="lv-head-right">
         <select id="sort-select" class="sort-sel" aria-label="Сортировка">
-          <option value="rank">По отбору</option>
           <option value="price">Сначала дешевле</option>
+          <option value="picks">Сначала мой выбор</option>
           <option value="dist">Ближе к Банг Тао</option>
+          <option value="rating">По рейтингу</option>
         </select>
       </div>
     </div>
     <div class="lv-grid" id="list-grid"></div>
   </main>
 
-  <!-- Bottom Floating View Switcher (exact 3up places pattern) -->
+  <!-- Bottom Floating View Switcher -->
   <nav class="vsw" data-layer="chrome" aria-label="Режим просмотра">
     <button type="button" class="vsw-btn" data-switch-view="map" aria-pressed="true">Карта</button>
     <button type="button" class="vsw-btn" data-switch-view="list" aria-pressed="false">Список</button>
-    
+    <button type="button" class="vsw-btn" data-switch-view="picks" aria-pressed="false">Мой выбор <span class="vsw-badge" id="vsw-picks-cnt" hidden>0</span></button>
   </nav>
 
   <!-- Full-Screen Photo Lightbox -->
@@ -179,9 +249,9 @@
     <div class="lb-thumbs" id="lightbox-thumbs" role="tablist" aria-label="Кадры галереи"></div>
   </div>
 
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <script defer src="data.js"></script>
   <script defer src="catalog.js"></script>
-  <script defer src="jarvis-notes.js" data-project="phuket-budget-10-20-jan2027" data-api-base="https://mac.tail5ff0d6.ts.net" data-page-title="Пхукет · Бюджетное жильё (10–20.01)" data-empty-card-text="По этому варианту пометок пока нет."></script>
+  <script defer src="jarvis-notes.js" data-project="phuket-budget-10-20-jan2027" data-api-base="https://mac.tail5ff0d6.ts.net" data-page-title="Пхукет · Жильё 10–20.01 (все площадки)" data-empty-card-text="По этому варианту пометок пока нет."></script>
 </body>
 </html>
