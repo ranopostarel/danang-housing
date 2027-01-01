@@ -1,7 +1,7 @@
 {
   "updated_at": "2027-01-01T11:07:00+07:00",
   "stats": {
-    "wa_delivered": 13,
+    "wa_delivered": 24,
     "tg_delivered": 10,
     "replied": 1,
     "options_total": 0
@@ -25,6 +25,12 @@
       "name": "GetYourPhuket (Cherngtalay)",
       "contact": "+66835935005",
       "ts": "2027-01-01T10:54:38.929914+07:00"
+    },
+    {
+      "id": "zen_real_property",
+      "name": "ZEN Real Property",
+      "contact": "+66959435148",
+      "ts": "2027-01-01T11:16:24.200910+07:00"
     },
     {
       "id": "laguna_surin",
@@ -51,16 +57,52 @@
       "ts": "2027-01-01T10:57:15.577072+07:00"
     },
     {
+      "id": "villacarte",
+      "name": "VillaCarte",
+      "contact": "+66892900110",
+      "ts": "2027-01-01T11:16:38.304998+07:00"
+    },
+    {
+      "id": "lofty_villas",
+      "name": "Lofty Villas",
+      "contact": "+66995875239",
+      "ts": "2027-01-01T11:16:52.302662+07:00"
+    },
+    {
+      "id": "holy_cow_phuket",
+      "name": "Holy Cow Phuket",
+      "contact": "+66950377787",
+      "ts": "2027-01-01T11:17:06.471649+07:00"
+    },
+    {
       "id": "villasia",
       "name": "Villasia (Bang Tao)",
       "contact": "+66808895604",
       "ts": "2027-01-01T10:59:08.859193+07:00"
     },
     {
+      "id": "thairesidential",
+      "name": "Thai Residential",
+      "contact": "+66948411918",
+      "ts": "2027-01-01T11:17:20.422873+07:00"
+    },
+    {
       "id": "andaman_riviera",
       "name": "Andaman Riviera",
       "contact": "+66629699529",
       "ts": "2027-01-01T11:00:16.878272+07:00"
+    },
+    {
+      "id": "propertyscout",
+      "name": "PropertyScout Phuket",
+      "contact": "+66922643444",
+      "ts": "2027-01-01T11:17:34.580157+07:00"
+    },
+    {
+      "id": "interproperty",
+      "name": "Inter Property Phuket",
+      "contact": "+66645897990",
+      "ts": "2027-01-01T11:17:48.533755+07:00"
     },
     {
       "id": "r145_66620780800",
@@ -81,10 +123,34 @@
       "ts": "2027-01-01T11:02:16.857044+07:00"
     },
     {
+      "id": "r145_66924754984",
+      "name": "Wade Leathem (R145 #4)",
+      "contact": "+66924754984",
+      "ts": "2027-01-01T11:18:02.608414+07:00"
+    },
+    {
       "id": "r145_66952791680",
       "name": "Phuket Agency (R145 #5)",
       "contact": "+66952791680",
       "ts": "2027-01-01T11:02:53.411143+07:00"
+    },
+    {
+      "id": "r145_66988600800",
+      "name": "Alex Minak (R145 #6)",
+      "contact": "+66988600800",
+      "ts": "2027-01-01T11:18:16.671055+07:00"
+    },
+    {
+      "id": "r145_66975311848",
+      "name": "Aster of Asia (R145 #7)",
+      "contact": "+66975311848",
+      "ts": "2027-01-01T11:18:30.834995+07:00"
+    },
+    {
+      "id": "r145_66945906828",
+      "name": "IBG Property Thailand (R145 #8)",
+      "contact": "+66945906828",
+      "ts": "2027-01-01T11:18:44.966279+07:00"
     },
     {
       "id": "r145_66946649764",
