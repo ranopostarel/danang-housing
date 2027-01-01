@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<script>(function(){var P="phuket-budget-10-20-jan2027",h=location.hash||'';if(!h)return;var ps=h.replace(/^#/,'').split('&'),keep=[],k='',pc='',seen=false,i,p;for(i=0;i<ps.length;i++){p=ps[i];if(!p)continue;if(p.indexOf('jnk=')===0){seen=true;try{k=decodeURIComponent(p.slice(4));}catch(e){k=p.slice(4);}}else if(p.indexOf('jnp=')===0){seen=true;try{pc=decodeURIComponent(p.slice(4));}catch(e){pc=p.slice(4);}}else keep.push(p);}if(!seen)return;if(k){var ok=false;try{localStorage.setItem('jarvis_notes_key:'+P,k);ok=true;}catch(e){}if(!ok){try{sessionStorage.setItem('jarvis_notes_boot:'+P,k);}catch(e){}}}if(pc){var eid='';try{eid=(crypto&&crypto.randomUUID)?crypto.randomUUID():('ex'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));}catch(e){eid='ex'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);}try{sessionStorage.setItem('jarvis_notes_pair:'+P,JSON.stringify({code:pc,exchange_id:eid}));}catch(e){}}var r=keep.join('&');try{history.replaceState(null,'',location.pathname+location.search+(r?'#'+r:''));}catch(e){}})();</script>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://unpkg.com 'sha256-BOMxBq53to0rFv/INaM1k0s8Phuoca7M2LQ2DByrSKs='; style-src 'self' https://unpkg.com 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://mac.tail5ff0d6.ts.net">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2f2f6">
+<title>Пхукет · Бюджетное жильё (10–20.01)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="map">
+  <!-- Full-screen Map Layer -->
+  <div id="mapwrap" aria-label="Карта бюджетного жилья на Пхукете">
+    <div id="map"></div>
+  </div>
+
+  <!-- Mobile Top Floating Bar (< 768px) -->
+  <header class="mbar" data-layer="chrome" aria-label="Навигация">
+    <span class="mbar-brand">Пхукет · 10–20.01</span>
+    <span class="brand-meta">10н · 1 гость</span>
+    <button type="button" class="mbar-flt" id="mob-filter-open" aria-label="Открыть фильтры">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+      <span>Фильтры</span>
+      <span class="mbar-dot" id="mob-filter-dot" hidden></span>
+    </button>
+  </header>
+
+  <!-- Left Floating Panel (Filters & Search) -->
+  <aside class="lp" id="left-panel" data-layer="chrome" aria-label="Фильтры подборки">
+    <div class="brandrow">
+      <h1 class="brand">Пхукет · Бюджет</h1>
+      <span class="brand-meta" id="brand-dates">10–20.01 · 10н</span>
+      <button type="button" class="lp-close" id="mob-filter-close" aria-label="Закрыть фильтры">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <label class="searchbox">
+      <svg class="ic search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="search-input" class="search-in" placeholder="Студия, район, пляж" autocomplete="off">
+    </label>
+
+    <div class="statline" data-numeric="true">
+      <strong id="stat-shown">15 лотов</strong>
+      <span id="stat-onmap">15 на карте</span>
+      <span class="stat-sep">·</span>
+      <span id="stat-minpp">от $169/чел.</span>
+    </div>
+
+    <section class="fsec" aria-label="Бюджет">
+      <div class="fsec-hd">
+        <span class="fsec-title">Бюджет</span>
+        <span class="fsec-meta">цель ~$100–$300</span>
+      </div>
+      <div class="chips" id="budget-chips">
+        <button type="button" class="chip" data-budget="within_cap" aria-pressed="true">
+          <span>До $300</span>
+          <span class="chip-n" data-count-budget="within_cap">15</span>
+        </button>
+        <button type="button" class="chip" data-budget="target" aria-pressed="false">
+          <span class="cdot cdot-ok" aria-hidden="true"></span>
+          <span>До $200</span>
+          <span class="chip-n" data-count-budget="target">12</span>
+        </button>
+        <button type="button" class="chip" data-budget="over_cap" aria-pressed="false">
+          <span class="cdot cdot-bad" aria-hidden="true"></span>
+          <span>$301–$400</span>
+          <span class="chip-n" data-count-budget="over_cap">13</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fsec" aria-label="Формат">
+      <div class="fsec-hd">
+        <span class="fsec-title">Формат</span>
+        <span class="fsec-meta">1 гость · 10 ночей</span>
+      </div>
+      <div class="chips" id="format-chips">
+        <button type="button" class="chip" data-format="all" aria-pressed="true">
+          <span>Все</span>
+          <span class="chip-n" data-count-format="all">15</span>
+        </button>
+        <button type="button" class="chip" data-format="dorm" aria-pressed="false">
+          <span>Хостел ($115–$143)</span>
+          <span class="chip-n" data-count-format="dorm">4</span>
+        </button>
+        <button type="button" class="chip" data-format="room" aria-pressed="false">
+          <span>Комната ($146–$290)</span>
+          <span class="chip-n" data-count-format="room">6</span>
+        </button>
+        <button type="button" class="chip" data-format="whole" aria-pressed="false">
+          <span>Студия / 1BR ($234–$387)</span>
+          <span class="chip-n" data-count-format="whole">8</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fsec" aria-label="Районы">
+      <div class="fsec-hd">
+        <span class="fsec-title">Районы</span>
+        <span class="fsec-meta">весь Пхукет</span>
+      </div>
+      <div class="chips" id="area-chips">
+        <button type="button" class="chip" data-area="all" aria-pressed="true">
+          <span>Все</span>
+          <span class="chip-n" data-count-area="all">18</span>
+        </button>
+        <button type="button" class="chip" data-area="town" aria-pressed="false">
+          <span class="cdot cdot-bt" aria-hidden="true"></span>
+          <span>Пхукет-Таун / Вичит</span>
+          <span class="chip-n" data-count-area="town">7</span>
+        </button>
+        <button type="button" class="chip" data-area="north_west" aria-pressed="false">
+          <span class="cdot cdot-ct" aria-hidden="true"></span>
+          <span>Банг Тао / Май Кхао / Таланг</span>
+          <span class="chip-n" data-count-area="north_west">8</span>
+        </button>
+        <button type="button" class="chip" data-area="west_center" aria-pressed="false">
+          <span class="cdot cdot-ok" aria-hidden="true"></span>
+          <span>Кату / Патонг</span>
+          <span class="chip-n" data-count-area="west_center">3</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="lp-foot">
+      <a class="lp-link" href="https://www.booking.com/searchresults.html?ss=Phuket&checkin=2027-01-10&checkout=2027-01-20&group_adults=1&no_rooms=1&selected_currency=USD&order=price" target="_blank" rel="noopener">Booking.com (USD)</a>
+      <span class="lp-total" id="lp-total-count">28 в базе</span>
+    </div>
+  </aside>
+
+  <!-- Right Floating Inspector Panel -->
+  <aside class="rp" id="inspector" data-layer="chrome" aria-label="Карточка варианта" hidden>
+    <div id="inspector-body"></div>
+  </aside>
+
+  <!-- List View Layer -->
+  <main class="listview" id="list-view" aria-label="Список вариантов" hidden>
+    <div class="lv-head">
+      <div class="lv-head-left">
+        <h2 class="lv-title">Пхукет · Бюджет · 10–13.01</h2>
+        <span class="lv-sub" id="lv-sub">15 лотов · цель ≤ $1 000 · буфер до $1 200</span>
+      </div>
+      <div class="lv-head-right">
+        <select id="sort-select" class="sort-sel" aria-label="Сортировка">
+          <option value="rank">По отбору</option>
+          <option value="price">Сначала дешевле</option>
+          <option value="dist">Ближе к La Green</option>
+        </select>
+      </div>
+    </div>
+    <div class="lv-grid" id="list-grid"></div>
+  </main>
+
+  <!-- Bottom Floating View Switcher (exact 3up places pattern) -->
+  <nav class="vsw" data-layer="chrome" aria-label="Режим просмотра">
+    <button type="button" class="vsw-btn" data-switch-view="map" aria-pressed="true">Карта</button>
+    <button type="button" class="vsw-btn" data-switch-view="list" aria-pressed="false">Список</button>
+    
+  </nav>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фото" hidden>
+    <div class="lb-bar">
+      <span class="lb-cap" id="lightbox-caption"></span>
+      <button type="button" class="lb-close" id="lightbox-close" aria-label="Закрыть">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="lb-stage" id="lightbox-stage">
+      <button type="button" class="lb-nav lb-prev" id="lightbox-prev" aria-label="Предыдущее фото">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img class="lb-img" id="lightbox-img" src="" alt="">
+      <button type="button" class="lb-nav lb-next" id="lightbox-next" aria-label="Следующее фото">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="lb-thumbs" id="lightbox-thumbs" role="tablist" aria-label="Кадры галереи"></div>
+  </div>
+
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="data.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="jarvis-notes.js" data-project="phuket-budget-10-20-jan2027" data-api-base="https://mac.tail5ff0d6.ts.net" data-page-title="Пхукет · Бюджетное жильё (10–20.01)" data-empty-card-text="По этому варианту пометок пока нет."></script>
+</body>
+</html>
