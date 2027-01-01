@@ -11,9 +11,9 @@
   var state = {
     view: "map",            // "map" | "list" | "agencies"
     windowMode: "7n",       // "7n" | "10n"
-    area: "all",            // "all" | "bangtao" | "cherngtalay" | "surin" | "kamala"
+    area: "all",            // "all" | "bangtao_ct" | "thalang" | "kamala_surin" | "naiyang" | "east_center"
     budget: "within_cap",   // "within_cap" | "target" | "over_cap"
-    tier: "all",            // "all" | "1" | "2" | "3"
+    format: "all",          // "all" | "whole" | "hotel3"
     query: "",
     sort: "rank",
     selectedId: null,
@@ -105,6 +105,11 @@
     return "$" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
   }
 
+  function fmtThb(n) {
+    if (typeof n !== "number" || !isFinite(n)) return "";
+    return "~" + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0") + "\u00A0฿";
+  }
+
   function fmtKm(n) {
     if (typeof n !== "number" || !isFinite(n)) return "";
     return n.toFixed(n < 1 ? 2 : 1).replace(".", ",") + "\u00A0км";
@@ -157,39 +162,45 @@
   function budgetMeta(item, mode) {
     var p = getPrice(item, mode);
     var st = getBudgetStatus(item, mode);
+    var targetUsd = (DATA.meta && DATA.meta.targetMaxUsd) || 1000;
+    var capUsd = (DATA.meta && DATA.meta.budgetCapUsd) || 1200;
     if (item.sourceKind === "agency") {
-      return { tone: "neutral", pinCls: "pin-bad", label: "По запросу" };
+      return { tone: "bad", pinCls: "pin-bad", label: "Выше " + fmtUsd(capUsd) + " · запрос" };
     }
     if (p === null) {
-      return { tone: "neutral", pinCls: "pin-bad", label: mode === "10n" ? "Занято на 10н" : "Только 10н" };
+      return { tone: "neutral", pinCls: "pin-bad", label: mode === "10n" ? "Проверено на 7н" : "Только 10н" };
     }
     if (st === "target") {
-      return { tone: "ok", pinCls: "pin-ok", label: "В цели ≤ $1 700" };
+      return { tone: "ok", pinCls: "pin-ok", label: "Цель ≤ " + fmtUsd(targetUsd) };
     }
     if (st === "buffer" || st === "buffer_edge") {
-      return { tone: "warn", pinCls: "pin-warn", label: st === "buffer_edge" ? "На грани $1 950" : "Буфер ≤ $1 950" };
+      return { tone: "warn", pinCls: "pin-warn", label: "Буфер ≤ " + fmtUsd(capUsd) };
     }
-    return { tone: "bad", pinCls: "pin-bad", label: "Выше потолка" };
+    return { tone: "bad", pinCls: "pin-bad", label: "Выше " + fmtUsd(capUsd) };
   }
 
   function matchesFilters(item, opts) {
     var mode = state.windowMode;
     var area = opts && opts.area !== undefined ? opts.area : state.area;
     var budget = opts && opts.budget !== undefined ? opts.budget : state.budget;
-    var tier = opts && opts.tier !== undefined ? opts.tier : state.tier;
+    var format = opts && opts.format !== undefined ? opts.format : state.format;
     var q = (opts && opts.query !== undefined ? opts.query : state.query).trim().toLowerCase();
 
     if (area !== "all" && item.areas.indexOf(area) === -1) return false;
-    if (tier !== "all" && String(item.tier) !== tier) return false;
+    if (format !== "all" && (item.formatKind || "whole") !== format) return false;
 
     var over = isOverCapInMode(item, mode);
     var st = getBudgetStatus(item, mode);
-    if (budget === "within_cap" && over) return false;
+    var p = getPrice(item, mode);
+    if (budget === "within_cap") {
+      if (over) return false;
+      if (mode === "10n" && p === null) return false;
+    }
     if (budget === "target" && st !== "target") return false;
     if (budget === "over_cap" && !over) return false;
 
     if (q) {
-      var hay = [item.name, item.areaLabel, item.host, item.rooms, item.pros, item.source].join(" ").toLowerCase();
+      var hay = [item.name, item.areaLabel, item.host, item.rooms, item.pros, item.source, item.formatLabel || ""].join(" ").toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -229,8 +240,8 @@
     if (!el) return;
 
     map = L.map(el, {
-      center: [7.992, 98.305],
-      zoom: 13,
+      center: [7.995, 98.335],
+      zoom: 11,
       zoomControl: true,
       preferCanvas: false
     });
@@ -341,7 +352,7 @@
       lvSubEl.textContent =
         plural(items.length, "вариант", "варианта", "вариантов") +
         " · окно " + (mode === "10n" ? "10–20.01 (10н)" : "13–20.01 (7н)") +
-        " · цель ≤ $1 700 · потолок $1 950";
+        " · цель ≤ $1 000 · буфер до $1 200";
     }
 
     // Update budget chip counts
@@ -354,8 +365,18 @@
       }
     });
 
+    // Update format chip counts
+    ["all", "whole", "hotel3"].forEach(function (f) {
+      var el = document.querySelector('[data-count-format="' + f + '"]');
+      if (el) {
+        el.textContent = DATA.listings.filter(function (it) {
+          return matchesFilters(it, { format: f });
+        }).length;
+      }
+    });
+
     // Update area chip counts
-    ["all", "bangtao", "cherngtalay", "surin", "kamala"].forEach(function (a) {
+    ["all", "bangtao_ct", "thalang", "kamala_surin", "naiyang", "east_center"].forEach(function (a) {
       var el = document.querySelector('[data-count-area="' + a + '"]');
       if (el) {
         el.textContent = DATA.listings.filter(function (it) {
@@ -366,7 +387,7 @@
 
     // Mobile active filter indicator dot
     if (mobFilterDotEl) {
-      var hasCustom = state.area !== "all" || state.budget !== "within_cap" || state.tier !== "all" || Boolean(state.query.trim());
+      var hasCustom = state.area !== "all" || state.budget !== "within_cap" || state.format !== "all" || Boolean(state.query.trim());
       mobFilterDotEl.hidden = !hasCustom;
     }
   }
@@ -381,8 +402,8 @@
     document.querySelectorAll("[data-budget]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-budget") === state.budget ? "true" : "false");
     });
-    document.querySelectorAll("[data-tier]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.getAttribute("data-tier") === state.tier ? "true" : "false");
+    document.querySelectorAll("[data-format]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-format") === state.format ? "true" : "false");
     });
     document.querySelectorAll("[data-switch-view]").forEach(function (b) {
       if (b.classList.contains("vsw-btn")) {
@@ -396,6 +417,7 @@
     if (!inspectorEl || !inspectorBodyEl) return;
     if (!state.selectedId) {
       inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
       return;
     }
 
@@ -409,6 +431,7 @@
     var item = idxInList >= 0 ? items[idxInList] : DATA.listings.find(function (x) { return x.id === state.selectedId; });
     if (!item) {
       inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
       return;
     }
 
@@ -417,7 +440,9 @@
     var pp = getPerPerson(item, mode);
     var bm = budgetMeta(item, mode);
     var url = getUrl(item, mode);
-    var ctaLabel = item.sourceKind === "airbnb" ? "Открыть на Airbnb" : "Открыть в каталоге";
+    var ctaLabel = item.comboRooms
+      ? "Номер 1 на Airbnb"
+      : (item.sourceKind === "airbnb" ? "Открыть на Airbnb" : "Открыть в каталоге");
     var gmapsUrl = (typeof item.lat === "number" && typeof item.lng === "number")
       ? "https://www.google.com/maps?q=" + item.lat + "," + item.lng
       : "";
@@ -457,12 +482,33 @@
       mediaHtml =
         '<div class="rp-media-direct">' +
           '<strong>Прямой каталог агентства</strong>' +
-          '<span>Ждём живую январскую ставку и видеообзор · потолок ≤ $1 950 all-in</span>' +
+          '<span>Ждём живую январскую ставку и видеообзор · ориентир ≤ $1 200 all-in</span>' +
         '</div>';
     }
 
-    var price7Str = item.price7 ? (fmtUsd(item.price7) + " (" + fmtUsd(item.perPerson7) + "/чел.)") : "Занято / по запросу";
-    var price10Str = item.price10 ? (fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)") : "Занято / по запросу";
+    var price7Str = item.price7
+      ? (fmtUsd(item.price7) +
+          (item.price7Thb ? " (" + fmtThb(item.price7Thb) + ")" : "") +
+          " · " + fmtUsd(item.perPerson7) + "/чел." +
+          (item.price7Orig ? " · было " + fmtUsd(item.price7Orig) : ""))
+      : "Занято / по запросу";
+    var price10Str = item.price10
+      ? (fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)")
+      : (item.exact7n ? "Проверено на 7н (13–20.01)" : "Занято / по запросу");
+
+    var comboHtml = "";
+    if (Array.isArray(item.comboRooms) && item.comboRooms.length) {
+      comboHtml =
+        '<div class="rfact"><span class="rfact-k">3 номера</span><span class="rfact-v"><span class="rp-combo">' +
+          item.comboRooms.map(function (r) {
+            return (
+              '<a class="rp-combo-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' +
+                esc(r.room) + " · " + esc(fmtUsd(r.price7)) + " ↗" +
+              '</a>'
+            );
+          }).join("") +
+        '</span></span></div>';
+    }
 
     var tagsHtml =
       '<span class="rtag"><span class="cdot cdot-' + esc(bm.tone) + '" aria-hidden="true"></span>' +
@@ -470,7 +516,7 @@
       '</span>' +
       (pp ? '<span class="rtag">' + esc(fmtUsd(pp)) + '/чел. · ' + (mode === "10n" ? "10н" : "7н") + '</span>' : "") +
       '<span class="rtag">' + esc(ratingStr) + '</span>' +
-      '<span class="rtag">#' + item.rank + ' · ' + esc(item.tierLabel) + '</span>';
+      '<span class="rtag">#' + item.rank + ' · ' + esc(item.formatLabel || item.tierLabel) + '</span>';
 
     inspectorBodyEl.innerHTML =
       '<div class="rp-hd">' +
@@ -512,6 +558,7 @@
       '<div class="rp-facts">' +
         '<div class="rfact"><span class="rfact-k">7 ночей</span><span class="rfact-v">' + esc(price7Str) + '</span></div>' +
         '<div class="rfact"><span class="rfact-k">10 ночей</span><span class="rfact-v">' + esc(price10Str) + '</span></div>' +
+        comboHtml +
         '<div class="rfact"><span class="rfact-k">Комнаты</span><span class="rfact-v">' + esc(item.rooms) + '</span></div>' +
         '<div class="rfact"><span class="rfact-k">Свет</span><span class="rfact-v"><span class="cdot cdot-' + esc(item.elecTone) + '"></span><span>' + esc(item.elecShort) + '</span></span></div>' +
         '<div class="rfact"><span class="rfact-k">Депозит</span><span class="rfact-v"><span class="cdot cdot-' + esc(item.depositTone) + '"></span><span>' + esc(item.depositShort) + '</span></span></div>' +
@@ -520,6 +567,7 @@
       '<div class="rp-notes-wrap" data-note-card="' + esc(item.id) + '" data-note-title="#' + item.rank + ' ' + esc(item.name) + '"></div>';
 
     inspectorEl.hidden = false;
+    document.body.classList.add("has-inspector");
     if (photos.length > 1) preloadNeighbors(photos, pIdx);
   }
 
@@ -527,10 +575,16 @@
   function renderList(items) {
     if (!listGridEl) return;
     if (!items.length) {
+      var emptyMsg = state.windowMode === "10n" && state.budget !== "over_cap"
+        ? "Бюджетные лоты до $1 200 проверены на 7 ночей (13–20.01). На 10 ночей варианты доступны в фильтре «Выше $1 200»."
+        : "По выбранным фильтрам вариантов нет";
+      var emptyAction = state.windowMode === "10n" && state.budget !== "over_cap"
+        ? '<button type="button" class="chip" id="show-overcap-btn">Показать варианты выше $1 200</button>'
+        : '<button type="button" class="chip" id="reset-filters-btn">Сбросить фильтры</button>';
       listGridEl.innerHTML =
         '<div class="lv-empty">' +
-          '<p>По выбранным фильтрам вариантов нет</p>' +
-          '<button type="button" class="chip" id="reset-filters-btn">Сбросить фильтры</button>' +
+          '<p>' + emptyMsg + '</p>' +
+          emptyAction +
         '</div>';
       return;
     }
@@ -574,8 +628,11 @@
         mediaHtml = '<div class="lcard-placeholder"><strong>' + esc(item.source) + '</strong><span>Прямой каталог · ждём январскую ставку</span></div>';
       }
 
+      var origHtml = (mode === "7n" && item.price7Orig)
+        ? '<span class="lcard-orig">' + esc(fmtUsd(item.price7Orig)) + '</span>'
+        : "";
       var priceHtml = p
-        ? '<div><span class="lcard-usd">' + esc(fmtUsd(p)) + '</span><span class="lcard-pp">' + esc(fmtUsd(pp)) + '/чел.</span></div>'
+        ? '<div><span class="lcard-usd">' + esc(fmtUsd(p)) + '</span>' + origHtml + '<span class="lcard-pp">' + esc(fmtUsd(pp)) + '/чел.</span></div>'
         : '<span class="lcard-pp" style="margin:0">' + esc(item.priceNote || bm.label) + '</span>';
 
       return (
@@ -692,6 +749,13 @@
     if (agenciesViewEl) agenciesViewEl.hidden = v !== "agencies";
     if (v === "agencies" && inspectorEl) {
       inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
+    } else if (v === "list" && inspectorEl) {
+      state.selectedId = null;
+      inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
+      updatePinSelection();
+      renderList(getFilteredListings());
     } else if (v === "map" && map) {
       setTimeout(function () { map.invalidateSize(); }, 60);
       if (state.selectedId && !isMobile()) {
@@ -856,15 +920,13 @@
     var budgetBtn = ev.target.closest("[data-budget]");
     if (budgetBtn) {
       state.budget = budgetBtn.getAttribute("data-budget");
-      if (state.budget !== "over_cap" && state.tier === "3") state.tier = "all";
       renderAll();
       return;
     }
 
-    var tierBtn = ev.target.closest("[data-tier]");
-    if (tierBtn) {
-      state.tier = tierBtn.getAttribute("data-tier");
-      if (state.tier === "3") state.budget = "over_cap";
+    var formatBtn = ev.target.closest("[data-format]");
+    if (formatBtn) {
+      state.format = formatBtn.getAttribute("data-format");
       renderAll();
       return;
     }
@@ -888,6 +950,7 @@
     if (ev.target.closest("#rp-close")) {
       state.selectedId = null;
       if (inspectorEl) inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
       updatePinSelection();
       renderList(getFilteredListings());
       return;
@@ -932,9 +995,15 @@
     if (ev.target.closest("#reset-filters-btn")) {
       state.area = "all";
       state.budget = "within_cap";
-      state.tier = "all";
+      state.format = "all";
       state.query = "";
       if (searchInputEl) searchInputEl.value = "";
+      renderAll();
+      return;
+    }
+
+    if (ev.target.closest("#show-overcap-btn")) {
+      state.budget = "over_cap";
       renderAll();
       return;
     }
@@ -978,6 +1047,7 @@
     if (ev.key === "Escape" && state.selectedId) {
       state.selectedId = null;
       if (inspectorEl) inspectorEl.hidden = true;
+      document.body.classList.remove("has-inspector");
       updatePinSelection();
     }
   });

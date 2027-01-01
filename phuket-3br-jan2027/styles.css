@@ -489,6 +489,8 @@ p {
 .cdot-bt { background: #0a7aff; }
 .cdot-ct { background: #1a7f43; }
 .cdot-sr { background: #c47600; }
+.cdot-ny { background: #0d9488; }
+.cdot-ec { background: #7c5cff; }
 .cdot-km { background: #7c5cff; }
 
 /* Left Panel Footer */
@@ -815,6 +817,24 @@ p {
   transform: translateY(-1px);
 }
 
+.rp-combo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rp-combo-link {
+  color: var(--ac);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rp-combo-link:hover {
+  text-decoration: underline;
+}
+
 .rp-notes-wrap {
   margin-top: 14px;
   padding-top: 12px;
@@ -869,6 +889,11 @@ p {
   background: var(--bg);
   overflow-y: auto;
   overscroll-behavior: contain;
+  transition: padding-right 180ms var(--ease);
+}
+
+body.has-inspector .listview {
+  padding-right: calc(var(--rpw) + 28px);
 }
 
 .lv-head {
@@ -1100,6 +1125,14 @@ p {
 .lcard-pp {
   font-size: 12px;
   color: var(--tx2);
+  margin-left: 6px;
+  font-weight: 400;
+}
+
+.lcard-orig {
+  font-size: 12px;
+  color: var(--mut);
+  text-decoration: line-through;
   margin-left: 6px;
   font-weight: 400;
 }

@@ -59,31 +59,52 @@
     </label>
 
     <div class="statline" data-numeric="true">
-      <strong id="stat-shown">13 лотов</strong>
-      <span id="stat-onmap">10 на карте</span>
+      <strong id="stat-shown">15 лотов</strong>
+      <span id="stat-onmap">15 на карте</span>
       <span class="stat-sep">·</span>
-      <span id="stat-minpp">от $179/чел.</span>
+      <span id="stat-minpp">от $169/чел.</span>
     </div>
 
     <section class="fsec" aria-label="Бюджет">
       <div class="fsec-hd">
         <span class="fsec-title">Бюджет</span>
-        <span class="fsec-meta">цель ≤ $1 700</span>
+        <span class="fsec-meta">цель ≤ $1 000 · ~34k ฿</span>
       </div>
       <div class="chips" id="budget-chips">
         <button type="button" class="chip" data-budget="within_cap" aria-pressed="true">
-          <span>До $1 950</span>
-          <span class="chip-n" data-count-budget="within_cap">13</span>
+          <span>До $1 200</span>
+          <span class="chip-n" data-count-budget="within_cap">15</span>
         </button>
         <button type="button" class="chip" data-budget="target" aria-pressed="false">
           <span class="cdot cdot-ok" aria-hidden="true"></span>
-          <span>Цель ≤ $1 700</span>
-          <span class="chip-n" data-count-budget="target">10</span>
+          <span>Цель ≤ $1 000</span>
+          <span class="chip-n" data-count-budget="target">12</span>
         </button>
         <button type="button" class="chip" data-budget="over_cap" aria-pressed="false">
           <span class="cdot cdot-bad" aria-hidden="true"></span>
-          <span>Сверх потолка</span>
-          <span class="chip-n" data-count-budget="over_cap">1</span>
+          <span>Выше $1 200</span>
+          <span class="chip-n" data-count-budget="over_cap">13</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="fsec" aria-label="Формат">
+      <div class="fsec-hd">
+        <span class="fsec-title">Формат</span>
+        <span class="fsec-meta">3 спальни · 3 чел.</span>
+      </div>
+      <div class="chips" id="format-chips">
+        <button type="button" class="chip" data-format="all" aria-pressed="true">
+          <span>Все</span>
+          <span class="chip-n" data-count-format="all">15</span>
+        </button>
+        <button type="button" class="chip" data-format="whole" aria-pressed="false">
+          <span>3BR целиком</span>
+          <span class="chip-n" data-count-format="whole">12</span>
+        </button>
+        <button type="button" class="chip" data-format="hotel3" aria-pressed="false">
+          <span>3 номера в отеле</span>
+          <span class="chip-n" data-count-format="hotel3">3</span>
         </button>
       </div>
     </section>
@@ -96,47 +117,39 @@
       <div class="chips" id="area-chips">
         <button type="button" class="chip" data-area="all" aria-pressed="true">
           <span>Все</span>
-          <span class="chip-n" data-count-area="all">13</span>
+          <span class="chip-n" data-count-area="all">15</span>
         </button>
-        <button type="button" class="chip" data-area="bangtao" aria-pressed="false">
+        <button type="button" class="chip" data-area="bangtao_ct" aria-pressed="false">
           <span class="cdot cdot-bt" aria-hidden="true"></span>
-          <span>Банг Тао</span>
-          <span class="chip-n" data-count-area="bangtao">0</span>
+          <span>Банг Тао / Чернгталай</span>
+          <span class="chip-n" data-count-area="bangtao_ct">0</span>
         </button>
-        <button type="button" class="chip" data-area="cherngtalay" aria-pressed="false">
+        <button type="button" class="chip" data-area="thalang" aria-pressed="false">
           <span class="cdot cdot-ct" aria-hidden="true"></span>
-          <span>Чернгталай</span>
-          <span class="chip-n" data-count-area="cherngtalay">0</span>
+          <span>Таланг</span>
+          <span class="chip-n" data-count-area="thalang">0</span>
         </button>
-        <button type="button" class="chip" data-area="surin" aria-pressed="false">
+        <button type="button" class="chip" data-area="kamala_surin" aria-pressed="false">
           <span class="cdot cdot-sr" aria-hidden="true"></span>
-          <span>Сурин</span>
-          <span class="chip-n" data-count-area="surin">0</span>
+          <span>Камала / Сурин</span>
+          <span class="chip-n" data-count-area="kamala_surin">0</span>
         </button>
-        <button type="button" class="chip" data-area="kamala" aria-pressed="false">
-          <span class="cdot cdot-km" aria-hidden="true"></span>
-          <span>Камала</span>
-          <span class="chip-n" data-count-area="kamala">0</span>
+        <button type="button" class="chip" data-area="naiyang" aria-pressed="false">
+          <span class="cdot cdot-ny" aria-hidden="true"></span>
+          <span>Най Янг</span>
+          <span class="chip-n" data-count-area="naiyang">0</span>
         </button>
-      </div>
-    </section>
-
-    <section class="fsec" aria-label="Тир отбора">
-      <div class="fsec-hd">
-        <span class="fsec-title">Отбор</span>
-        <span class="fsec-meta">3 спальни · 3 чел.</span>
-      </div>
-      <div class="chips">
-        <button type="button" class="chip" data-tier="all" aria-pressed="true"><span>Все</span></button>
-        <button type="button" class="chip" data-tier="1" aria-pressed="false"><span>Тир 1</span></button>
-        <button type="button" class="chip" data-tier="2" aria-pressed="false"><span>Тир 2</span></button>
-        <button type="button" class="chip" data-tier="3" aria-pressed="false"><span>Тир 3</span></button>
+        <button type="button" class="chip" data-area="east_center" aria-pressed="false">
+          <span class="cdot cdot-ec" aria-hidden="true"></span>
+          <span>Па Кхлок / Центр</span>
+          <span class="chip-n" data-count-area="east_center">0</span>
+        </button>
       </div>
     </section>
 
     <div class="lp-foot">
       <button type="button" class="lp-link" data-switch-view="agencies" id="lp-agencies-link">Статус агентств</button>
-      <span class="lp-total" id="lp-total-count">18 в базе</span>
+      <span class="lp-total" id="lp-total-count">28 в базе</span>
     </div>
   </aside>
 
@@ -150,7 +163,7 @@
     <div class="lv-head">
       <div class="lv-head-left">
         <h2 class="lv-title">Варианты на Пхукете</h2>
-        <span class="lv-sub" id="lv-sub">13 лотов · цель ≤ $1 700 · жёсткий потолок $1 950</span>
+        <span class="lv-sub" id="lv-sub">15 лотов · цель ≤ $1 000 · буфер до $1 200</span>
       </div>
       <div class="lv-head-right">
         <select id="sort-select" class="sort-sel" aria-label="Сортировка">
