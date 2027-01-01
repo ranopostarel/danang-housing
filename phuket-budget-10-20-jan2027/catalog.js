@@ -345,7 +345,7 @@
     if (statShownEl) statShownEl.textContent = plural(items.length, "лот", "лота", "лотов");
     if (statOnmapEl) statOnmapEl.textContent = onMapCount + " на карте";
     if (statMinppEl) statMinppEl.textContent = minPP ? ("от " + fmtUsd(minPP) + "/ночь") : "по запросу";
-    if (brandDatesEl) brandDatesEl.textContent = mode === "10n" ? "10–20.01" : "10–13.01";
+    if (brandDatesEl) brandDatesEl.textContent = "10–20.01 · 10н";
     if (lpTotalEl) lpTotalEl.textContent = DATA.listings.length + " в базе";
 
     if (lvSubEl) {
@@ -493,7 +493,7 @@
       : "Занято / по запросу";
     var price10Str = item.price10
       ? (fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)")
-      : (item.exact7n ? "Проверено на 7н (10–13.01)" : "Занято / по запросу");
+      : (item.exact7n ? "Проверено на 10н (10–20.01)" : "Занято / по запросу");
 
     var comboHtml = "";
     if (Array.isArray(item.comboRooms) && item.comboRooms.length) {
