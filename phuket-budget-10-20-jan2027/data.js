@@ -986,12 +986,12 @@ window.PHUKET_CATALOG_DATA = {
       "url10": null,
       "comboRooms": null,
       "photos": [
-        "photos/AG-5891849/01.jpg",
-        "photos/AG-5891849/02.jpg",
-        "photos/AG-5891849/03.jpg",
-        "photos/AG-5891849/04.jpg",
-        "photos/AG-5891849/05.jpg",
-        "photos/AG-5891849/06.jpg"
+        "photos/AG-5891849/01.jpg?v=2",
+        "photos/AG-5891849/02.jpg?v=2",
+        "photos/AG-5891849/03.jpg?v=2",
+        "photos/AG-5891849/04.jpg?v=2",
+        "photos/AG-5891849/05.jpg?v=2",
+        "photos/AG-5891849/06.jpg?v=2"
       ],
       "exact7n": true
     },
