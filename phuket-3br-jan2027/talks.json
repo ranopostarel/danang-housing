@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T11:22:00+07:00",
+  "updated_at": "2027-01-01T11:46:00+07:00",
   "stats": {
-    "wa_delivered": 25,
+    "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 6,
+    "replied": 9,
     "options_total": 0
   },
   "talks": [
@@ -34,10 +34,43 @@
       "name": "PropertyScout Phuket",
       "channel": "WhatsApp",
       "contact": "+66922643444",
-      "tone": "warn",
-      "status_label": "Дожим отправлен",
+      "tone": "neutral",
+      "status_label": "Ждём ответ",
       "last_reply_at": "2027-01-01T11:20:00+07:00",
-      "summary": "Работают только от 12 мес. (1 мес. от 150 000 бат). Отправлен вопрос про партнёров/коллег по посуточной аренде 3BR до 66 000 бат.",
+      "summary": "Краткосроком не занимаются и партнёров назвать не могут; передали запрос Property Consultant (возможно, пришлёт контакты коллег).",
+      "options": []
+    },
+    {
+      "id": "aster_of_asia",
+      "name": "Aster of Asia",
+      "channel": "WhatsApp",
+      "contact": "+66975311848",
+      "tone": "neutral",
+      "status_label": "Ждём ответ",
+      "last_reply_at": "2027-01-01T11:21:00+07:00",
+      "summary": "В каталоге в бюджете до 66 000 бат ($1 950) ничего нет. Подтвердили, что строго нужны 3 отдельные спальни; брокер ищет варианты вручную.",
+      "options": []
+    },
+    {
+      "id": "ibg_property",
+      "name": "IBG Property Rentals",
+      "channel": "WhatsApp",
+      "contact": "+66945697624",
+      "tone": "neutral",
+      "status_label": "Запрос отправлен",
+      "last_reply_at": "2027-01-01T11:20:00+07:00",
+      "summary": "Алиса (+66945906828) дала прямой контакт менеджера по аренде (+66945697624 / @ibg_rentals). Запрос по 3BR на 13–20.01 (потолок 66 000 бат / $1 950) отправлен менеджеру.",
+      "options": []
+    },
+    {
+      "id": "r145_66946649764",
+      "name": "Phuket Agency (R145 #9)",
+      "channel": "WhatsApp",
+      "contact": "+66946649764",
+      "tone": "bad",
+      "status_label": "Отказ",
+      "last_reply_at": "2027-01-01T11:24:00+07:00",
+      "summary": "Отказ: минимальный срок аренды — 1 месяц, на 7 ночей советуют искать на Airbnb. Контакт закрыт.",
       "options": []
     },
     {
@@ -224,6 +257,12 @@
       "name": "Villa Finder (24/7 Concierge)",
       "contact": "+6582410889",
       "ts": "2027-01-01T11:19:49.784466+07:00"
+    },
+    {
+      "id": "ibg_property_rentals",
+      "name": "IBG Property Rentals (менеджер от Алисы)",
+      "contact": "+66945697624",
+      "ts": "2027-01-01T11:46:40+07:00"
     }
   ],
   "tg_delivered": [
