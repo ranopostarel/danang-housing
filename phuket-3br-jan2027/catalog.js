@@ -4,26 +4,45 @@
   var DATA = window.PHUKET_CATALOG_DATA;
   if (!DATA || !Array.isArray(DATA.listings)) return;
 
+  var isMobile = function () {
+    return window.matchMedia("(max-width: 767px)").matches;
+  };
+
   var state = {
+    view: "map",            // "map" | "list" | "agencies"
     windowMode: "7n",       // "7n" | "10n"
     area: "all",            // "all" | "bangtao" | "cherngtalay" | "surin" | "kamala"
     budget: "within_cap",   // "within_cap" | "target" | "over_cap"
     tier: "all",            // "all" | "1" | "2" | "3"
-    sort: "rank",           // "rank" | "price" | "dist"
+    query: "",
+    sort: "rank",
+    selectedId: null,
     photoIdx: {},
     lightbox: null
   };
 
-  var gridEl = document.getElementById("catalog-grid");
-  var countEl = document.getElementById("results-count");
-  var hiddenCapBtnEl = document.getElementById("hidden-cap-btn");
-  var windowSummaryEl = document.getElementById("window-summary");
-  var kpiAvailableEl = document.getElementById("kpi-available");
-  var kpiRangeEl = document.getElementById("kpi-range");
-  var kpiPerPersonEl = document.getElementById("kpi-per-person");
-  var agenciesWrapEl = document.getElementById("agencies-content");
+  var map = null;
+  var markersById = {};
+  var markerLayer = null;
+
+  var leftPanelEl = document.getElementById("left-panel");
+  var inspectorEl = document.getElementById("inspector");
+  var inspectorBodyEl = document.getElementById("inspector-body");
+  var listViewEl = document.getElementById("list-view");
+  var listGridEl = document.getElementById("list-grid");
+  var lvSubEl = document.getElementById("lv-sub");
+  var agenciesViewEl = document.getElementById("agencies-view");
+  var agenciesContentEl = document.getElementById("agencies-content");
   var agenciesUpdatedEl = document.getElementById("agencies-updated");
+  var searchInputEl = document.getElementById("search-input");
   var sortSelectEl = document.getElementById("sort-select");
+  var statShownEl = document.getElementById("stat-shown");
+  var statOnmapEl = document.getElementById("stat-onmap");
+  var statMinppEl = document.getElementById("stat-minpp");
+  var brandDatesEl = document.getElementById("brand-dates");
+  var lpTotalEl = document.getElementById("lp-total-count");
+  var lpAgenciesLinkEl = document.getElementById("lp-agencies-link");
+  var mobFilterDotEl = document.getElementById("mob-filter-dot");
 
   var lbEl = document.getElementById("lightbox");
   var lbStageEl = document.getElementById("lightbox-stage");
@@ -99,6 +118,14 @@
       .replace(/"/g, "&quot;");
   }
 
+  function plural(n, one, few, many) {
+    var m10 = n % 10;
+    var m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return n + " " + one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return n + " " + few;
+    return n + " " + many;
+  }
+
   function getPrice(item, mode) {
     return mode === "10n" ? item.price10 : item.price7;
   }
@@ -127,74 +154,54 @@
     return p !== null && p > DATA.meta.budgetCapUsd;
   }
 
-  function computeWindowKpis() {
-    var mode = state.windowMode;
-    var priced = DATA.listings.filter(function (x) {
-      return getPrice(x, mode) !== null;
-    });
-    var withinCap = priced.filter(function (x) {
-      return !isOverCapInMode(x, mode);
-    });
-    var inTarget = withinCap.filter(function (x) {
-      return getBudgetStatus(x, mode) === "target";
-    });
-    var overCapCount = DATA.listings.filter(function (x) {
-      return isOverCapInMode(x, mode);
-    }).length;
-
-    var prices = withinCap.map(function (x) { return getPrice(x, mode); });
-    var minP = prices.length ? Math.min.apply(null, prices) : 0;
-    var maxP = prices.length ? Math.max.apply(null, prices) : 0;
-    var minPP = withinCap.length
-      ? Math.min.apply(null, withinCap.map(function (x) { return getPerPerson(x, mode); }))
-      : 0;
-
-    if (kpiAvailableEl) {
-      kpiAvailableEl.textContent = inTarget.length + " / " + withinCap.length;
+  function budgetMeta(item, mode) {
+    var p = getPrice(item, mode);
+    var st = getBudgetStatus(item, mode);
+    if (item.sourceKind === "agency") {
+      return { tone: "neutral", pinCls: "pin-bad", label: "По запросу" };
     }
-    if (kpiRangeEl) {
-      kpiRangeEl.textContent = withinCap.length ? (fmtUsd(minP) + " – " + fmtUsd(maxP)) : "По запросу";
+    if (p === null) {
+      return { tone: "neutral", pinCls: "pin-bad", label: mode === "10n" ? "Занято на 10н" : "Только 10н" };
     }
-    if (kpiPerPersonEl) {
-      kpiPerPersonEl.textContent = withinCap.length ? ("от " + fmtUsd(minPP) + "/чел.") : "—";
+    if (st === "target") {
+      return { tone: "ok", pinCls: "pin-ok", label: "В цели ≤ $1 700" };
     }
-    if (windowSummaryEl) {
-      if (mode === "7n") {
-        windowSummaryEl.textContent =
-          "Окно 13–20.01 (7 ночей) · цель ≤ $1 700 ($570/чел.): " + inTarget.length +
-          " лотов · потолок $1 950 ($650/чел.): " + withinCap.length + " лотов · оба концерта внутри окна";
-      } else {
-        windowSummaryEl.textContent =
-          "Окно 10–20.01 (10 ночей) · в потолке ≤ $1 950: " + withinCap.length +
-          " лота (" + inTarget.length + " в цели ≤ $1 700) · ещё " + overCapCount + " дороже потолка скрыты по умолчанию";
-      }
+    if (st === "buffer" || st === "buffer_edge") {
+      return { tone: "warn", pinCls: "pin-warn", label: st === "buffer_edge" ? "На грани $1 950" : "Буфер ≤ $1 950" };
     }
+    return { tone: "bad", pinCls: "pin-bad", label: "Выше потолка" };
   }
 
-  function filteredListings() {
+  function matchesFilters(item, opts) {
     var mode = state.windowMode;
-    var list = DATA.listings.filter(function (item) {
-      if (state.area !== "all" && item.areas.indexOf(state.area) === -1) return false;
-      if (state.tier !== "all" && String(item.tier) !== state.tier) return false;
+    var area = opts && opts.area !== undefined ? opts.area : state.area;
+    var budget = opts && opts.budget !== undefined ? opts.budget : state.budget;
+    var tier = opts && opts.tier !== undefined ? opts.tier : state.tier;
+    var q = (opts && opts.query !== undefined ? opts.query : state.query).trim().toLowerCase();
 
-      var over = isOverCapInMode(item, mode);
-      var st = getBudgetStatus(item, mode);
+    if (area !== "all" && item.areas.indexOf(area) === -1) return false;
+    if (tier !== "all" && String(item.tier) !== tier) return false;
 
-      if (state.budget === "within_cap") {
-        if (over) return false;
-      } else if (state.budget === "target") {
-        if (st !== "target") return false;
-      } else if (state.budget === "over_cap") {
-        if (!over) return false;
-      }
-      return true;
-    });
+    var over = isOverCapInMode(item, mode);
+    var st = getBudgetStatus(item, mode);
+    if (budget === "within_cap" && over) return false;
+    if (budget === "target" && st !== "target") return false;
+    if (budget === "over_cap" && !over) return false;
 
+    if (q) {
+      var hay = [item.name, item.areaLabel, item.host, item.rooms, item.pros, item.source].join(" ").toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+
+  function getFilteredListings() {
+    var mode = state.windowMode;
+    var list = DATA.listings.filter(function (it) { return matchesFilters(it); });
     list.sort(function (a, b) {
       var aAvail = isAvailableInMode(a, mode) ? 0 : 1;
       var bAvail = isAvailableInMode(b, mode) ? 0 : 1;
       if (aAvail !== bAvail) return aAvail - bAvail;
-
       var aOver = isOverCapInMode(a, mode) ? 1 : 0;
       var bOver = isOverCapInMode(b, mode) ? 1 : 0;
       if (aOver !== bOver) return aOver - bOver;
@@ -212,361 +219,365 @@
       }
       return a.rank - b.rank;
     });
-
     return list;
   }
 
-  function budgetBadgeMeta(status, price) {
-    if (status === "target") {
-      return { tone: "ok", label: "В цели ≤ $1 700" };
-    }
-    if (status === "buffer") {
-      return { tone: "warn", label: "Буфер ≤ $1 950" };
-    }
-    if (status === "buffer_edge") {
-      return { tone: "warn", label: "На грани $1 950" };
-    }
-    if (status === "over_cap" || (typeof price === "number" && price > DATA.meta.budgetCapUsd)) {
-      var overBy = typeof price === "number" ? " (+" + fmtUsd(price - DATA.meta.budgetCapUsd) + ")" : "";
-      return { tone: "bad", label: "Выше потолка" + overBy };
-    }
-    return { tone: "neutral", label: "Ждём ставку" };
-  }
+  /* Leaflet Map */
+  function initMap() {
+    if (typeof window.L === "undefined") return;
+    var el = document.getElementById("map");
+    if (!el) return;
 
-  function renderPriceBlock(item) {
-    var mode = state.windowMode;
-    var price = getPrice(item, mode);
-    var pp = getPerPerson(item, mode);
-    var st = getBudgetStatus(item, mode);
-
-    if (item.sourceKind === "agency") {
-      return (
-        '<div class="price-row">' +
-          '<div class="price-note">' + esc(item.priceNote) + '</div>' +
-        '</div>'
-      );
-    }
-
-    if (price === null) {
-      var otherLabel = mode === "10n"
-        ? "Занято на 10–20.01 · 7н: " + fmtUsd(item.price7) + " (" + fmtUsd(item.perPerson7) + "/чел.)"
-        : "Только 10–20.01 · 10н: " + fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)";
-      var overBadge = isOverCapInMode(item, mode)
-        ? '<span class="price-flag"><span class="dot dot-bad" aria-hidden="true"></span>Выше потолка</span>'
-        : "";
-      return (
-        '<div class="price-row">' +
-          '<div class="price-note">' + esc(otherLabel) + '</div>' +
-          overBadge +
-        '</div>'
-      );
-    }
-
-    var badge = budgetBadgeMeta(st, price);
-    var flagHtml =
-      '<span class="price-flag"><span class="dot dot-' + esc(badge.tone) + '" aria-hidden="true"></span>' + esc(badge.label) + '</span>';
-
-    return (
-      '<div class="price-row">' +
-        '<div class="price-main" data-numeric="true">' +
-          '<span class="price-total">' + esc(fmtUsd(price)) + '</span>' +
-          '<span class="price-split">' + esc(fmtUsd(pp)) + '/чел. · ' + (mode === "10n" ? "10н" : "7н") + '</span>' +
-        '</div>' +
-        flagHtml +
-      '</div>'
-    );
-  }
-
-  function renderMedia(item) {
-    if (!item.photos || !item.photos.length) {
-      return (
-        '<div class="lot-media lot-media-direct">' +
-          '<div class="direct-top">' +
-            '<span>#' + item.rank + ' · ' + esc(item.tierLabel) + '</span>' +
-            '<span>' + esc(item.source) + '</span>' +
-          '</div>' +
-          '<div class="direct-mid">' +
-            '<div class="direct-title">Прямой каталог агентства</div>' +
-            '<div class="direct-sub">Цель ≤ $1 700, жёсткий потолок ≤ $1 950 all-in — ждём ставку и видео</div>' +
-          '</div>' +
-          '<div class="direct-top">' +
-            '<span>' + esc(item.areaLabel) + '</span>' +
-            '<span>' + esc(fmtKm(item.distKm)) + ' до Lotus Arena</span>' +
-          '</div>' +
-        '</div>'
-      );
-    }
-
-    var idx = state.photoIdx[item.id] || 0;
-    var total = item.photos.length;
-    var room = photoLabel(item.photos[idx]);
-    var dotsHtml = item.photos.map(function (_p, i) {
-      return '<span class="media-dot' + (i === idx ? " is-active" : "") + '"></span>';
-    }).join("");
-
-    var badgeText = "#" + item.rank + " · " + item.tierLabel + (item.tag ? " · " + item.tag : "");
-    var counterHtml = (room ? '<span class="media-room">' + esc(room) + '</span><span class="media-sep">·</span>' : "") +
-      '<span class="media-num">' + (idx + 1) + '/' + total + '</span>';
-
-    return (
-      '<div class="lot-media" data-lot-id="' + esc(item.id) + '">' +
-        '<button type="button" class="lot-photo-btn" data-action="lightbox" data-lot-id="' + esc(item.id) + '" aria-label="Открыть фото: ' + esc(item.name) + '">' +
-          '<img class="lot-photo" src="' + esc(item.photos[idx]) + '" alt="' + esc(item.name + (room ? " — " + room : "")) + '" loading="lazy" decoding="async">' +
-        '</button>' +
-        '<span class="media-rank">' + esc(badgeText) + '</span>' +
-        (total > 1
-          ? '<div class="media-nav">' +
-              '<button type="button" class="media-arrow" data-action="prev-photo" data-lot-id="' + esc(item.id) + '" aria-label="Предыдущее фото">' +
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>' +
-              '</button>' +
-              '<button type="button" class="media-arrow" data-action="next-photo" data-lot-id="' + esc(item.id) + '" aria-label="Следующее фото">' +
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
-              '</button>' +
-            '</div>' +
-            '<div class="media-dots" aria-hidden="true">' + dotsHtml + '</div>' +
-            '<span class="media-counter">' + counterHtml + '</span>'
-          : "") +
-      '</div>'
-    );
-  }
-
-  function renderCard(item) {
-    var mode = state.windowMode;
-    var avail = isAvailableInMode(item, mode);
-    var over = isOverCapInMode(item, mode);
-    var url = getUrl(item, mode);
-    var ratingStr = item.reviews
-      ? item.rating + " (" + item.reviews + ")"
-      : item.rating;
-
-    var ctaLabel = item.sourceKind === "airbnb"
-      ? "Открыть на Airbnb"
-      : "Открыть в каталоге";
-
-    var secondaryBtn = "";
-    if (item.contactUrl) {
-      secondaryBtn =
-        '<a class="btn-secondary" href="' + esc(item.contactUrl) + '" target="_blank" rel="noopener noreferrer">' +
-          esc(item.contactLabel || "Контакт") +
-        '</a>';
-    }
-
-    return (
-      '<article class="lot-card' + (!avail || over ? " is-unavailable" : "") + '"' +
-        ' data-note-card="' + esc(item.id) + '"' +
-        ' data-note-title="#' + item.rank + ' ' + esc(item.name) + '"' +
-        ' data-surface="grouped">' +
-        renderMedia(item) +
-        '<div class="lot-body">' +
-          '<div class="lot-top">' +
-            '<div class="lot-meta-line">' +
-              '<span>' + esc(item.areaLabel) + ' · ' + esc(fmtKm(item.distKm)) + ' до Lotus Arena</span>' +
-              '<span>' + esc(ratingStr) + '</span>' +
-            '</div>' +
-            '<h2 class="lot-title">' + esc(item.name) + '</h2>' +
-            '<div class="lot-rooms">' + esc(item.rooms) + ' · ' + esc(item.host) + '</div>' +
-          '</div>' +
-          renderPriceBlock(item) +
-          '<div class="lot-facts">' +
-            '<div class="fact-row">' +
-              '<span class="fact-k">Бюджет</span>' +
-              '<span class="fact-v fact-v-muted">' + esc(item.budgetNote) + '</span>' +
-            '</div>' +
-            '<div class="fact-row">' +
-              '<span class="fact-k">Свет</span>' +
-              '<span class="fact-v"><span class="dot dot-' + esc(item.elecTone) + '" aria-hidden="true"></span><span>' + esc(item.elecShort) + '</span></span>' +
-            '</div>' +
-            '<div class="fact-row">' +
-              '<span class="fact-k">Депозит</span>' +
-              '<span class="fact-v"><span class="dot dot-' + esc(item.depositTone) + '" aria-hidden="true"></span><span>' + esc(item.depositShort) + '</span></span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="lot-notes">' +
-            '<div class="note-line"><span class="note-k">Плюсы</span><span class="note-v">' + esc(item.pros) + '</span></div>' +
-            '<div class="note-line"><span class="note-k">Риски</span><span class="note-v">' + esc(item.risks) + '</span></div>' +
-          '</div>' +
-          '<div class="lot-actions">' +
-            '<a class="btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
-              esc(ctaLabel) +
-              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>' +
-            '</a>' +
-            secondaryBtn +
-          '</div>' +
-        '</div>' +
-      '</article>'
-    );
-  }
-
-  function renderCatalog() {
-    computeWindowKpis();
-    var mode = state.windowMode;
-    var items = filteredListings();
-    var hiddenOverCap = DATA.listings.filter(function (item) {
-      if (state.area !== "all" && item.areas.indexOf(state.area) === -1) return false;
-      return isOverCapInMode(item, mode);
-    }).length;
-
-    if (countEl) {
-      countEl.textContent = "Показано " + items.length + " из " + DATA.listings.length;
-    }
-
-    if (hiddenCapBtnEl) {
-      if (state.budget !== "over_cap" && hiddenOverCap > 0) {
-        hiddenCapBtnEl.hidden = false;
-        hiddenCapBtnEl.textContent = "Скрыто сверх потолка $1 950: " + hiddenOverCap;
-      } else {
-        hiddenCapBtnEl.hidden = true;
-      }
-    }
-
-    if (!items.length) {
-      gridEl.innerHTML =
-        '<div class="empty-state" style="grid-column: 1 / -1;">' +
-          '<p>По выбранным фильтрам лотов нет</p>' +
-          '<button type="button" class="btn-secondary" id="reset-filters-btn">Сбросить фильтры</button>' +
-        '</div>';
-      var resetBtn = document.getElementById("reset-filters-btn");
-      if (resetBtn) {
-        resetBtn.addEventListener("click", function () {
-          state.area = "all";
-          state.tier = "all";
-          state.budget = "within_cap";
-          syncFilterButtons();
-          renderCatalog();
-        });
-      }
-      return;
-    }
-
-    gridEl.innerHTML = items.map(renderCard).join("");
-  }
-
-  function syncFilterButtons() {
-    document.querySelectorAll("[data-window]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-window") === state.windowMode ? "true" : "false");
+    map = L.map(el, {
+      center: [7.992, 98.305],
+      zoom: 13,
+      zoomControl: true,
+      preferCanvas: false
     });
-    document.querySelectorAll("[data-area]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-area") === state.area ? "true" : "false");
-    });
-    document.querySelectorAll("[data-budget]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-budget") === state.budget ? "true" : "false");
-    });
-    document.querySelectorAll("[data-tier]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", btn.getAttribute("data-tier") === state.tier ? "true" : "false");
-    });
-  }
 
-  function stepPhoto(lotId, delta) {
-    var item = DATA.listings.find(function (x) { return x.id === lotId; });
-    if (!item || !item.photos || item.photos.length < 2) return;
-    var cur = state.photoIdx[lotId] || 0;
-    var next = (cur + delta + item.photos.length) % item.photos.length;
-    state.photoIdx[lotId] = next;
-    preloadNeighbors(item.photos, next);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19
+    }).addTo(map);
 
-    var mediaEl = gridEl.querySelector('.lot-media[data-lot-id="' + lotId + '"]');
-    if (!mediaEl) return;
-    var room = photoLabel(item.photos[next]);
-    var img = mediaEl.querySelector(".lot-photo");
-    if (img) {
-      img.src = item.photos[next];
-      img.alt = item.name + (room ? " — " + room : "");
-    }
-    var counter = mediaEl.querySelector(".media-counter");
-    if (counter) {
-      counter.innerHTML =
-        (room ? '<span class="media-room">' + esc(room) + '</span><span class="media-sep">·</span>' : "") +
-        '<span class="media-num">' + (next + 1) + '/' + item.photos.length + '</span>';
-    }
-    var dots = mediaEl.querySelectorAll(".media-dot");
-    dots.forEach(function (d, i) {
-      d.classList.toggle("is-active", i === next);
-    });
-  }
+    markerLayer = L.layerGroup().addTo(map);
 
-  function renderLightboxThumbs() {
-    if (!lbThumbsEl || !state.lightbox) return;
-    var item = state.lightbox.item;
-    var idx = state.lightbox.idx;
-    if (item.photos.length < 2) {
-      lbThumbsEl.hidden = true;
-      lbThumbsEl.innerHTML = "";
-      return;
-    }
-    lbThumbsEl.hidden = false;
-    lbThumbsEl.innerHTML = item.photos.map(function (src, i) {
-      var room = photoLabel(src);
-      var lbl = (room ? room + " · " : "") + (i + 1) + "/" + item.photos.length;
-      return (
-        '<button type="button" class="lightbox-thumb' + (i === idx ? " is-active" : "") + '"' +
-          ' role="tab" aria-selected="' + (i === idx ? "true" : "false") + '"' +
-          ' data-lb-idx="' + i + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '">' +
-          '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
-        '</button>'
-      );
-    }).join("");
-  }
-
-  function openLightbox(lotId) {
-    var item = DATA.listings.find(function (x) { return x.id === lotId; });
-    if (!item || !item.photos || !item.photos.length) return;
-    var idx = state.photoIdx[lotId] || 0;
-    state.lightbox = { item: item, idx: idx };
-    renderLightboxThumbs();
-    updateLightbox();
-    lbEl.hidden = false;
-    document.body.style.overflow = "hidden";
-    if (lbCloseEl) lbCloseEl.focus();
-  }
-
-  function updateLightbox() {
-    if (!state.lightbox) return;
-    var item = state.lightbox.item;
-    var idx = state.lightbox.idx;
-    var room = photoLabel(item.photos[idx]);
-    lbImgEl.src = item.photos[idx];
-    lbImgEl.alt = item.name + (room ? " — " + room : "");
-    lbCapEl.textContent = (idx + 1) + " / " + item.photos.length + (room ? " · " + room : "") + " · #" + item.rank + " " + item.name;
-    var multi = item.photos.length > 1;
-    lbPrevEl.hidden = !multi;
-    lbNextEl.hidden = !multi;
-    preloadNeighbors(item.photos, idx);
-
-    if (lbThumbsEl) {
-      var btns = lbThumbsEl.querySelectorAll(".lightbox-thumb");
-      btns.forEach(function (btn, i) {
-        var active = i === idx;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-selected", active ? "true" : "false");
-        if (active && typeof btn.scrollIntoView === "function") {
-          btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    // Concert Venue Anchor (Lotus Arena 14.01)
+    if (DATA.meta && Array.isArray(DATA.meta.concerts)) {
+      DATA.meta.concerts.forEach(function (c) {
+        if (typeof c.lat === "number" && typeof c.lng === "number") {
+          var icon = L.divIcon({
+            className: "",
+            html: '<div class="venue-pin">' + esc(c.venue) + ' · ' + esc(c.date) + '</div>',
+            iconSize: [140, 24],
+            iconAnchor: [70, -6]
+          });
+          L.marker([c.lat, c.lng], { icon: icon, interactive: false, zIndexOffset: 200 }).addTo(map);
         }
       });
     }
   }
 
-  function closeLightbox() {
-    state.lightbox = null;
-    lbEl.hidden = true;
-    document.body.style.overflow = "";
+  function renderMapPins(items) {
+    if (!map || !markerLayer) return;
+    markerLayer.clearLayers();
+    markersById = {};
+
+    var mode = state.windowMode;
+    items.forEach(function (item) {
+      if (typeof item.lat !== "number" || typeof item.lng !== "number") return;
+      var bm = budgetMeta(item, mode);
+      var isSel = item.id === state.selectedId;
+      var p = getPrice(item, mode);
+      var tipText = "#" + item.rank + (p ? " · " + fmtUsd(p) : "") + " · " + item.name;
+
+      var icon = L.divIcon({
+        className: "",
+        html: '<div class="pinw"><span class="pin ' + bm.pinCls + (isSel ? " sel" : "") + '"></span></div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+
+      var m = L.marker([item.lat, item.lng], {
+        icon: icon,
+        zIndexOffset: isSel ? 500 : (bm.tone === "ok" ? 100 : 10)
+      });
+
+      m.bindTooltip(esc(tipText), {
+        direction: "top",
+        offset: [0, -10],
+        className: "pin-tip"
+      });
+
+      m.on("click", function () {
+        selectListing(item.id, { pan: true });
+      });
+
+      m.addTo(markerLayer);
+      markersById[item.id] = m;
+    });
   }
 
-  function goLightbox(nextIdx) {
-    if (!state.lightbox) return;
-    var photos = state.lightbox.item.photos;
-    if (!photos.length) return;
-    var norm = ((nextIdx % photos.length) + photos.length) % photos.length;
-    state.lightbox.idx = norm;
-    state.photoIdx[state.lightbox.item.id] = norm;
-    updateLightbox();
-    stepPhoto(state.lightbox.item.id, 0);
+  function updatePinSelection() {
+    if (!map) return;
+    Object.keys(markersById).forEach(function (id) {
+      var m = markersById[id];
+      var el = m.getElement();
+      if (!el) return;
+      var pin = el.querySelector(".pin");
+      if (pin) pin.classList.toggle("sel", id === state.selectedId);
+      m.setZIndexOffset(id === state.selectedId ? 500 : 50);
+    });
   }
 
-  function stepLightbox(delta) {
-    if (!state.lightbox || state.lightbox.item.photos.length < 2) return;
-    goLightbox(state.lightbox.idx + delta);
+  function panToListing(item) {
+    if (!map || !item || typeof item.lat !== "number" || typeof item.lng !== "number") return;
+    var targetLatLng = L.latLng(item.lat, item.lng);
+    if (!isMobile()) {
+      // Slightly offset horizontally so pin sits cleanly between left (316px) and right (396px) panels
+      var pt = map.project(targetLatLng, Math.max(map.getZoom(), 13));
+      pt.x += 40;
+      var adjusted = map.unproject(pt, Math.max(map.getZoom(), 13));
+      map.flyTo(adjusted, Math.max(map.getZoom(), 13), { duration: 0.45 });
+    } else {
+      map.flyTo(targetLatLng, Math.max(map.getZoom(), 13), { duration: 0.45 });
+    }
   }
 
+  /* Counts & Filter Chips Sync */
+  function updateCounts(items) {
+    var mode = state.windowMode;
+    var onMapCount = items.filter(function (x) { return typeof x.lat === "number"; }).length;
+    var priced = items.map(function (x) { return getPerPerson(x, mode); }).filter(function (v) { return typeof v === "number"; });
+    var minPP = priced.length ? Math.min.apply(null, priced) : null;
+
+    if (statShownEl) statShownEl.textContent = plural(items.length, "лот", "лота", "лотов");
+    if (statOnmapEl) statOnmapEl.textContent = onMapCount + " на карте";
+    if (statMinppEl) statMinppEl.textContent = minPP ? ("от " + fmtUsd(minPP) + "/чел.") : "по запросу";
+    if (brandDatesEl) brandDatesEl.textContent = mode === "10n" ? "10–20.01" : "13–20.01";
+    if (lpTotalEl) lpTotalEl.textContent = DATA.listings.length + " в базе";
+
+    if (lvSubEl) {
+      lvSubEl.textContent =
+        plural(items.length, "вариант", "варианта", "вариантов") +
+        " · окно " + (mode === "10n" ? "10–20.01 (10н)" : "13–20.01 (7н)") +
+        " · цель ≤ $1 700 · потолок $1 950";
+    }
+
+    // Update budget chip counts
+    ["within_cap", "target", "over_cap"].forEach(function (b) {
+      var el = document.querySelector('[data-count-budget="' + b + '"]');
+      if (el) {
+        el.textContent = DATA.listings.filter(function (it) {
+          return matchesFilters(it, { budget: b });
+        }).length;
+      }
+    });
+
+    // Update area chip counts
+    ["all", "bangtao", "cherngtalay", "surin", "kamala"].forEach(function (a) {
+      var el = document.querySelector('[data-count-area="' + a + '"]');
+      if (el) {
+        el.textContent = DATA.listings.filter(function (it) {
+          return matchesFilters(it, { area: a });
+        }).length;
+      }
+    });
+
+    // Mobile active filter indicator dot
+    if (mobFilterDotEl) {
+      var hasCustom = state.area !== "all" || state.budget !== "within_cap" || state.tier !== "all" || Boolean(state.query.trim());
+      mobFilterDotEl.hidden = !hasCustom;
+    }
+  }
+
+  function syncButtons() {
+    document.querySelectorAll("[data-window]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-window") === state.windowMode ? "true" : "false");
+    });
+    document.querySelectorAll("[data-area]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-area") === state.area ? "true" : "false");
+    });
+    document.querySelectorAll("[data-budget]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-budget") === state.budget ? "true" : "false");
+    });
+    document.querySelectorAll("[data-tier]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-tier") === state.tier ? "true" : "false");
+    });
+    document.querySelectorAll("[data-switch-view]").forEach(function (b) {
+      if (b.classList.contains("vsw-btn")) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-switch-view") === state.view ? "true" : "false");
+      }
+    });
+  }
+
+  /* Inspector (Right Floating Panel / Mobile Sheet) */
+  function renderInspector(items) {
+    if (!inspectorEl || !inspectorBodyEl) return;
+    if (!state.selectedId) {
+      inspectorEl.hidden = true;
+      return;
+    }
+
+    var idxInList = -1;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].id === state.selectedId) {
+        idxInList = i;
+        break;
+      }
+    }
+    var item = idxInList >= 0 ? items[idxInList] : DATA.listings.find(function (x) { return x.id === state.selectedId; });
+    if (!item) {
+      inspectorEl.hidden = true;
+      return;
+    }
+
+    var mode = state.windowMode;
+    var p = getPrice(item, mode);
+    var pp = getPerPerson(item, mode);
+    var bm = budgetMeta(item, mode);
+    var url = getUrl(item, mode);
+    var ctaLabel = item.sourceKind === "airbnb" ? "Открыть на Airbnb" : "Открыть в каталоге";
+    var gmapsUrl = (typeof item.lat === "number" && typeof item.lng === "number")
+      ? "https://www.google.com/maps?q=" + item.lat + "," + item.lng
+      : "";
+    var ratingStr = item.reviews ? ("★ " + item.rating + " (" + item.reviews + ")") : item.rating;
+
+    var photos = Array.isArray(item.photos) ? item.photos : [];
+    var pIdx = state.photoIdx[item.id] || 0;
+    if (pIdx >= photos.length) pIdx = 0;
+    var room = photos.length ? photoLabel(photos[pIdx]) : "";
+
+    var mediaHtml = "";
+    if (photos.length) {
+      var dotsHtml = photos.map(function (_s, di) {
+        return '<span class="rp-mdot' + (di === pIdx ? " is-active" : "") + '"></span>';
+      }).join("");
+      mediaHtml =
+        '<div class="rp-media" data-lot-id="' + esc(item.id) + '">' +
+          '<button type="button" class="rp-photo-btn" data-action="lightbox" data-lot-id="' + esc(item.id) + '" aria-label="Открыть галерею">' +
+            '<img class="rp-photo" src="' + esc(photos[pIdx]) + '" alt="' + esc(item.name) + '" decoding="async">' +
+          '</button>' +
+          (photos.length > 1
+            ? '<div class="rp-mnav">' +
+                '<button type="button" class="rp-marr" data-action="prev-photo" data-lot-id="' + esc(item.id) + '" aria-label="Предыдущее фото">' +
+                  '<svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>' +
+                '</button>' +
+                '<button type="button" class="rp-marr" data-action="next-photo" data-lot-id="' + esc(item.id) + '" aria-label="Следующее фото">' +
+                  '<svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>' +
+                '</button>' +
+              '</div>'
+            : "") +
+        '</div>' +
+        '<div class="rp-mcap">' +
+          '<span>' + (room ? esc(room) + " · " : "") + (pIdx + 1) + " / " + photos.length + '</span>' +
+          '<div class="rp-mdots" aria-hidden="true">' + dotsHtml + '</div>' +
+        '</div>';
+    } else {
+      mediaHtml =
+        '<div class="rp-media-direct">' +
+          '<strong>Прямой каталог агентства</strong>' +
+          '<span>Ждём живую январскую ставку и видеообзор · потолок ≤ $1 950 all-in</span>' +
+        '</div>';
+    }
+
+    var price7Str = item.price7 ? (fmtUsd(item.price7) + " (" + fmtUsd(item.perPerson7) + "/чел.)") : "Занято / по запросу";
+    var price10Str = item.price10 ? (fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)") : "Занято / по запросу";
+
+    var tagsHtml =
+      '<span class="rtag"><span class="cdot cdot-' + esc(bm.tone) + '" aria-hidden="true"></span>' +
+        (p ? esc(fmtUsd(p)) + " · " + esc(bm.label) : esc(bm.label)) +
+      '</span>' +
+      (pp ? '<span class="rtag">' + esc(fmtUsd(pp)) + '/чел. · ' + (mode === "10n" ? "10н" : "7н") + '</span>' : "") +
+      '<span class="rtag">' + esc(ratingStr) + '</span>' +
+      '<span class="rtag">#' + item.rank + ' · ' + esc(item.tierLabel) + '</span>';
+
+    inspectorBodyEl.innerHTML =
+      '<div class="rp-hd">' +
+        '<div class="rp-titles">' +
+          '<h2 class="rp-title">' + esc(item.name) + '</h2>' +
+          '<div class="rp-sub">' + esc(item.areaLabel) + ' · ' + esc(fmtKm(item.distKm)) + ' до Lotus Arena</div>' +
+        '</div>' +
+        '<button type="button" class="rp-x" id="rp-close" aria-label="Закрыть карточку">' +
+          '<svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '</button>' +
+      '</div>' +
+      '<div class="rp-acts">' +
+        '<a class="btn-main" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(ctaLabel) +
+          '<svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>' +
+        '</a>' +
+        (gmapsUrl
+          ? '<a class="btn-ic" href="' + esc(gmapsUrl) + '" target="_blank" rel="noopener noreferrer" title="Открыть точку в Google Maps" aria-label="Google Maps">' +
+              '<svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>' +
+            '</a>'
+          : "") +
+        '<button type="button" class="btn-ic" id="rp-copy-link" title="Скопировать ссылку на вариант" aria-label="Скопировать ссылку">' +
+          '<svg class="ic" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>' +
+        '</button>' +
+        '<button type="button" class="btn-ic" data-step-lot="-1"' + (items.length < 2 ? " disabled" : "") + ' title="Предыдущий" aria-label="Предыдущий вариант">' +
+          '<svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>' +
+        '</button>' +
+        '<button type="button" class="btn-ic" data-step-lot="1"' + (items.length < 2 ? " disabled" : "") + ' title="Следующий" aria-label="Следующий вариант">' +
+          '<svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>' +
+        '</button>' +
+      '</div>' +
+      mediaHtml +
+      '<div class="rp-tags">' + tagsHtml + '</div>' +
+      '<div class="rp-desc">' +
+        '<span class="rp-kicker">Плюсы и нюансы</span>' +
+        '<p class="rp-text">' + esc(item.pros) + '</p>' +
+        '<p class="rp-risk">Риски: ' + esc(item.risks) + '</p>' +
+      '</div>' +
+      '<div class="rp-facts">' +
+        '<div class="rfact"><span class="rfact-k">7 ночей</span><span class="rfact-v">' + esc(price7Str) + '</span></div>' +
+        '<div class="rfact"><span class="rfact-k">10 ночей</span><span class="rfact-v">' + esc(price10Str) + '</span></div>' +
+        '<div class="rfact"><span class="rfact-k">Комнаты</span><span class="rfact-v">' + esc(item.rooms) + '</span></div>' +
+        '<div class="rfact"><span class="rfact-k">Свет</span><span class="rfact-v"><span class="cdot cdot-' + esc(item.elecTone) + '"></span><span>' + esc(item.elecShort) + '</span></span></div>' +
+        '<div class="rfact"><span class="rfact-k">Депозит</span><span class="rfact-v"><span class="cdot cdot-' + esc(item.depositTone) + '"></span><span>' + esc(item.depositShort) + '</span></span></div>' +
+        '<div class="rfact"><span class="rfact-k">Хост</span><span class="rfact-v">' + esc(item.host) + ' · ' + esc(item.source) + '</span></div>' +
+      '</div>' +
+      '<div class="rp-notes-wrap" data-note-card="' + esc(item.id) + '" data-note-title="#' + item.rank + ' ' + esc(item.name) + '"></div>';
+
+    inspectorEl.hidden = false;
+    if (photos.length > 1) preloadNeighbors(photos, pIdx);
+  }
+
+  /* List View Rendering */
+  function renderList(items) {
+    if (!listGridEl) return;
+    if (!items.length) {
+      listGridEl.innerHTML =
+        '<div class="lv-empty">' +
+          '<p>По выбранным фильтрам вариантов нет</p>' +
+          '<button type="button" class="chip" id="reset-filters-btn">Сбросить фильтры</button>' +
+        '</div>';
+      return;
+    }
+
+    var mode = state.windowMode;
+    listGridEl.innerHTML = items.map(function (item) {
+      var p = getPrice(item, mode);
+      var pp = getPerPerson(item, mode);
+      var bm = budgetMeta(item, mode);
+      var avail = isAvailableInMode(item, mode);
+      var over = isOverCapInMode(item, mode);
+      var isSel = item.id === state.selectedId;
+      var photo = item.photos && item.photos.length ? item.photos[0] : null;
+      var ratingStr = item.reviews ? ("★ " + item.rating) : item.rating;
+
+      var mediaHtml = photo
+        ? '<img class="lcard-img" src="' + esc(photo) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async">'
+        : '<div class="lcard-placeholder"><strong>' + esc(item.source) + '</strong><span>Прямой каталог · ждём январскую ставку</span></div>';
+
+      var priceHtml = p
+        ? '<div><span class="lcard-usd">' + esc(fmtUsd(p)) + '</span><span class="lcard-pp">' + esc(fmtUsd(pp)) + '/чел.</span></div>'
+        : '<span class="lcard-pp" style="margin:0">' + esc(item.priceNote || bm.label) + '</span>';
+
+      return (
+        '<article class="lcard' + (isSel ? " is-sel" : "") + (!avail || over ? " is-dim" : "") + '"' +
+          ' data-select-lot="' + esc(item.id) + '"' +
+          ' data-note-card="' + esc(item.id) + '"' +
+          ' data-note-title="#' + item.rank + ' ' + esc(item.name) + '">' +
+          '<div class="lcard-media">' + mediaHtml + '</div>' +
+          '<div class="lcard-body">' +
+            '<div class="lcard-meta">' +
+              '<span>#' + item.rank + ' · ' + esc(item.areaLabel) + ' · ' + esc(fmtKm(item.distKm)) + '</span>' +
+              '<span>' + esc(ratingStr) + '</span>' +
+            '</div>' +
+            '<h3 class="lcard-title">' + esc(item.name) + '</h3>' +
+            '<div class="lcard-price">' +
+              priceHtml +
+              '<span class="lcard-flag"><span class="cdot cdot-' + esc(bm.tone) + '"></span>' + esc(bm.label) + '</span>' +
+            '</div>' +
+            '<p class="lcard-pros">' + esc(item.pros) + '</p>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+  }
+
+  /* Agencies View */
   function fmtTimeShort(iso) {
     if (!iso) return "";
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
@@ -575,7 +586,7 @@
   }
 
   function renderAgencies(payload) {
-    if (!agenciesWrapEl || !payload) return;
+    if (!agenciesContentEl || !payload) return;
     if (agenciesUpdatedEl && payload.updated_at) {
       agenciesUpdatedEl.textContent = "Обновлено " + fmtTimeShort(payload.updated_at);
     }
@@ -589,64 +600,54 @@
       replied: talks.length
     };
 
+    if (lpAgenciesLinkEl) {
+      lpAgenciesLinkEl.textContent = "Статус агентств" + (talks.length ? " (" + talks.length + ")" : "");
+    }
+
     var talksHtml = talks.length
       ? talks.map(function (t) {
-          var optsHtml = "";
-          if (Array.isArray(t.options) && t.options.length) {
-            optsHtml = '<div class="talk-meta">Предложено вариантов: ' + t.options.length + '</div>';
-          }
           return (
-            '<div class="talk-item">' +
-              '<div class="talk-head">' +
-                '<span class="talk-name">' + esc(t.name) + '</span>' +
-                '<span class="talk-status"><span class="dot dot-' + esc(t.tone || "neutral") + '" aria-hidden="true"></span>' + esc(t.status_label || "В работе") + '</span>' +
+            '<div class="ag-talk">' +
+              '<div class="ag-talk-top">' +
+                '<span class="ag-talk-name">' + esc(t.name) + '</span>' +
+                '<span class="ag-talk-st"><span class="cdot cdot-' + esc(t.tone || "neutral") + '"></span>' + esc(t.status_label || "В работе") + '</span>' +
               '</div>' +
-              '<div class="talk-summary">' + esc(t.summary) + '</div>' +
-              optsHtml +
-              '<div class="talk-meta">' + esc(t.channel) + (t.contact ? " · " + esc(t.contact) : "") + (t.last_reply_at ? " · " + esc(fmtTimeShort(t.last_reply_at)) : "") + '</div>' +
+              '<div class="ag-talk-sum">' + esc(t.summary) + '</div>' +
+              '<div class="ag-talk-meta">' + esc(t.channel) + (t.contact ? " · " + esc(t.contact) : "") + (t.last_reply_at ? " · " + esc(fmtTimeShort(t.last_reply_at)) : "") + '</div>' +
             '</div>'
           );
         }).join("")
-      : '<div class="talk-summary">Живых ответов от агентств пока нет — новые предложения появятся здесь автоматически после синхронизации.</div>';
+      : '<div class="ag-talk-sum">Живых ответов от агентств пока нет — новые предложения появятся здесь после синхронизации.</div>';
 
-    var queueItems = [];
-    var extraWaCount = 0;
+    var queueHtml = [];
+    var extraWa = 0;
     tgList.forEach(function (x) {
-      var cleanName = String(x.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || x.name;
-      queueItems.push('<span class="queue-item"><span class="queue-ch">TG</span><span>' + esc(cleanName) + '</span></span>');
+      var clean = String(x.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim() || x.name;
+      queueHtml.push('<span class="ag-qitem"><span class="ag-qch">TG</span><span>' + esc(clean) + '</span></span>');
     });
     waList.forEach(function (x) {
-      var rawName = String(x.name || "");
-      if (rawName.indexOf("R145") !== -1) {
-        extraWaCount += 1;
-        return;
-      }
-      var cleanName = rawName.replace(/\s*\([^)]*\)\s*$/, "").trim() || rawName;
-      queueItems.push('<span class="queue-item"><span class="queue-ch">WA</span><span>' + esc(cleanName) + '</span></span>');
+      var raw = String(x.name || "");
+      if (raw.indexOf("R145") !== -1) { extraWa += 1; return; }
+      var clean = raw.replace(/\s*\([^)]*\)\s*$/, "").trim() || raw;
+      queueHtml.push('<span class="ag-qitem"><span class="ag-qch">WA</span><span>' + esc(clean) + '</span></span>');
     });
-    if (extraWaCount > 0) {
-      queueItems.push('<span class="queue-item"><span class="queue-ch">WA</span><span>Ещё ' + extraWaCount + ' локальных агентств</span></span>');
+    if (extraWa > 0) {
+      queueHtml.push('<span class="ag-qitem"><span class="ag-qch">WA</span><span>Ещё ' + extraWa + ' локальных агентств</span></span>');
     }
 
-    agenciesWrapEl.innerHTML =
-      '<div class="panel-block" data-surface="grouped">' +
-        '<div class="panel-subhead">' +
-          '<span>Ответы и дожимы</span>' +
-          '<span class="panel-submeta">' + talks.length + ' в диалоге</span>' +
-        '</div>' +
-        '<div class="talk-list">' + talksHtml + '</div>' +
+    agenciesContentEl.innerHTML =
+      '<div class="ag-card">' +
+        '<div class="ag-hd"><span>Ответы и диалоги</span><span class="ag-meta">' + talks.length + ' в работе</span></div>' +
+        '<div class="ag-talks">' + talksHtml + '</div>' +
       '</div>' +
-      '<div class="panel-block" data-surface="grouped">' +
-        '<div class="panel-subhead">' +
-          '<span>Отправленные запросы (Волна 1–2)</span>' +
-          '<span class="panel-submeta">' + (stats.wa_delivered + stats.tg_delivered) + ' доставлено</span>' +
+      '<div class="ag-card">' +
+        '<div class="ag-hd"><span>Отправленные запросы</span><span class="ag-meta">' + (stats.wa_delivered + stats.tg_delivered) + ' доставлено</span></div>' +
+        '<div class="ag-stats">' +
+          '<div><div class="ag-num">' + stats.tg_delivered + '</div><div class="ag-lbl">Telegram</div></div>' +
+          '<div><div class="ag-num">' + stats.wa_delivered + '</div><div class="ag-lbl">WhatsApp</div></div>' +
+          '<div><div class="ag-num">' + stats.replied + '</div><div class="ag-lbl">Ответили</div></div>' +
         '</div>' +
-        '<div class="outreach-stats" data-numeric="true">' +
-          '<div><div class="outreach-num">' + stats.tg_delivered + '</div><div class="outreach-lbl">Telegram</div></div>' +
-          '<div><div class="outreach-num">' + stats.wa_delivered + '</div><div class="outreach-lbl">WhatsApp</div></div>' +
-          '<div><div class="outreach-num">' + stats.replied + '</div><div class="outreach-lbl">Ответили</div></div>' +
-        '</div>' +
-        '<div class="queue-list">' + queueItems.join("") + '</div>' +
+        '<div class="ag-queue">' + queueHtml.join("") + '</div>' +
       '</div>';
   }
 
@@ -655,10 +656,142 @@
     if (typeof fetch !== "function" || location.protocol === "file:") return;
     fetch("talks.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (json) {
-        if (json && typeof json === "object") renderAgencies(json);
-      })
+      .then(function (json) { if (json && typeof json === "object") renderAgencies(json); })
       .catch(function () {});
+  }
+
+  /* View & Selection State */
+  function setView(v) {
+    state.view = v;
+    document.body.setAttribute("data-view", v);
+    if (listViewEl) listViewEl.hidden = v !== "list";
+    if (agenciesViewEl) agenciesViewEl.hidden = v !== "agencies";
+    if (v === "agencies" && inspectorEl) {
+      inspectorEl.hidden = true;
+    } else if (v === "map" && map) {
+      setTimeout(function () { map.invalidateSize(); }, 60);
+      if (state.selectedId && !isMobile()) {
+        renderInspector(getFilteredListings());
+      }
+    }
+    if (leftPanelEl) leftPanelEl.classList.remove("is-open");
+    syncButtons();
+  }
+
+  function selectListing(id, opts) {
+    state.selectedId = id;
+    var items = getFilteredListings();
+    renderInspector(items);
+    updatePinSelection();
+    renderList(items);
+
+    var item = DATA.listings.find(function (x) { return x.id === id; });
+    if (item && opts && opts.pan && state.view === "map") {
+      panToListing(item);
+    }
+    try {
+      var hashPart = "#lot=" + encodeURIComponent(id);
+      history.replaceState(null, "", location.pathname + location.search + hashPart);
+    } catch (e) {}
+  }
+
+  function stepPhoto(lotId, delta) {
+    var item = DATA.listings.find(function (x) { return x.id === lotId; });
+    if (!item || !item.photos || item.photos.length < 2) return;
+    var cur = state.photoIdx[lotId] || 0;
+    state.photoIdx[lotId] = (cur + delta + item.photos.length) % item.photos.length;
+    renderInspector(getFilteredListings());
+  }
+
+  function stepLot(delta) {
+    var items = getFilteredListings();
+    if (items.length < 2) return;
+    var idx = items.findIndex(function (x) { return x.id === state.selectedId; });
+    var next = idx < 0 ? 0 : (idx + delta + items.length) % items.length;
+    selectListing(items[next].id, { pan: true });
+  }
+
+  function renderAll() {
+    var items = getFilteredListings();
+    updateCounts(items);
+    renderMapPins(items);
+    renderList(items);
+
+    if (state.selectedId) {
+      var stillIn = items.some(function (x) { return x.id === state.selectedId; });
+      if (!stillIn && !isMobile() && items.length) {
+        state.selectedId = items[0].id;
+      }
+      if (state.view !== "agencies") {
+        renderInspector(items);
+      }
+    }
+    syncButtons();
+  }
+
+  /* Lightbox */
+  function openLightbox(lotId) {
+    var item = DATA.listings.find(function (x) { return x.id === lotId; });
+    if (!item || !item.photos || !item.photos.length) return;
+    var idx = state.photoIdx[lotId] || 0;
+    state.lightbox = { item: item, idx: idx };
+    renderLightboxThumbs();
+    updateLightbox();
+    lbEl.hidden = false;
+    if (lbCloseEl) lbCloseEl.focus();
+  }
+
+  function renderLightboxThumbs() {
+    if (!lbThumbsEl || !state.lightbox) return;
+    var item = state.lightbox.item;
+    var idx = state.lightbox.idx;
+    if (item.photos.length < 2) {
+      lbThumbsEl.hidden = true;
+      lbThumbsEl.innerHTML = "";
+      return;
+    }
+    lbThumbsEl.hidden = false;
+    lbThumbsEl.innerHTML = item.photos.map(function (src, i) {
+      return (
+        '<button type="button" class="lb-thumb' + (i === idx ? " is-active" : "") + '" data-lb-idx="' + i + '">' +
+          '<img src="' + esc(src) + '" alt="" loading="lazy">' +
+        '</button>'
+      );
+    }).join("");
+  }
+
+  function updateLightbox() {
+    if (!state.lightbox) return;
+    var item = state.lightbox.item;
+    var idx = state.lightbox.idx;
+    var room = photoLabel(item.photos[idx]);
+    lbImgEl.src = item.photos[idx];
+    lbImgEl.alt = item.name;
+    lbCapEl.textContent = (idx + 1) + " / " + item.photos.length + (room ? " · " + room : "") + " · " + item.name;
+    var multi = item.photos.length > 1;
+    lbPrevEl.hidden = !multi;
+    lbNextEl.hidden = !multi;
+    preloadNeighbors(item.photos, idx);
+    if (lbThumbsEl) {
+      lbThumbsEl.querySelectorAll(".lb-thumb").forEach(function (b, i) {
+        b.classList.toggle("is-active", i === idx);
+      });
+    }
+  }
+
+  function closeLightbox() {
+    state.lightbox = null;
+    lbEl.hidden = true;
+  }
+
+  function goLightbox(nextIdx) {
+    if (!state.lightbox) return;
+    var photos = state.lightbox.item.photos;
+    var norm = ((nextIdx % photos.length) + photos.length) % photos.length;
+    state.lightbox.idx = norm;
+    state.photoIdx[state.lightbox.item.id] = norm;
+    updateLightbox();
+    renderInspector(getFilteredListings());
   }
 
   /* Event Wiring */
@@ -666,68 +799,99 @@
     var winBtn = ev.target.closest("[data-window]");
     if (winBtn) {
       state.windowMode = winBtn.getAttribute("data-window");
-      syncFilterButtons();
-      renderCatalog();
+      renderAll();
       return;
     }
 
     var areaBtn = ev.target.closest("[data-area]");
     if (areaBtn) {
       state.area = areaBtn.getAttribute("data-area");
-      syncFilterButtons();
-      renderCatalog();
+      renderAll();
       return;
     }
 
     var budgetBtn = ev.target.closest("[data-budget]");
     if (budgetBtn) {
       state.budget = budgetBtn.getAttribute("data-budget");
-      if (state.budget !== "over_cap" && state.tier === "3") {
-        state.tier = "all";
-      }
-      syncFilterButtons();
-      renderCatalog();
+      if (state.budget !== "over_cap" && state.tier === "3") state.tier = "all";
+      renderAll();
       return;
     }
 
     var tierBtn = ev.target.closest("[data-tier]");
     if (tierBtn) {
       state.tier = tierBtn.getAttribute("data-tier");
-      if (state.tier === "3") {
-        state.budget = "over_cap";
-      } else if (state.budget === "over_cap" && state.tier === "1" && state.windowMode === "7n") {
-        state.budget = "within_cap";
-      }
-      syncFilterButtons();
-      renderCatalog();
+      if (state.tier === "3") state.budget = "over_cap";
+      renderAll();
       return;
     }
 
-    if (ev.target.closest("#hidden-cap-btn")) {
-      state.budget = "over_cap";
-      state.tier = "all";
-      syncFilterButtons();
-      renderCatalog();
+    var viewBtn = ev.target.closest("[data-switch-view]");
+    if (viewBtn) {
+      setView(viewBtn.getAttribute("data-switch-view"));
+      return;
+    }
+
+    if (ev.target.closest("#mob-filter-open")) {
+      if (leftPanelEl) leftPanelEl.classList.add("is-open");
+      return;
+    }
+
+    if (ev.target.closest("#mob-filter-close")) {
+      if (leftPanelEl) leftPanelEl.classList.remove("is-open");
+      return;
+    }
+
+    if (ev.target.closest("#rp-close")) {
+      state.selectedId = null;
+      if (inspectorEl) inspectorEl.hidden = true;
+      updatePinSelection();
+      renderList(getFilteredListings());
+      return;
+    }
+
+    if (ev.target.closest("#rp-copy-link")) {
+      var btn = ev.target.closest("#rp-copy-link");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).catch(function () {});
+      }
+      btn.style.color = "var(--ok)";
+      setTimeout(function () { btn.style.color = ""; }, 1100);
+      return;
+    }
+
+    var stepBtn = ev.target.closest("[data-step-lot]");
+    if (stepBtn) {
+      stepLot(parseInt(stepBtn.getAttribute("data-step-lot"), 10));
       return;
     }
 
     var actBtn = ev.target.closest("[data-action]");
     if (actBtn) {
       var act = actBtn.getAttribute("data-action");
-      var lotId = actBtn.getAttribute("data-lot-id");
-      if (act === "prev-photo") {
-        ev.preventDefault();
-        stepPhoto(lotId, -1);
-      } else if (act === "next-photo") {
-        ev.preventDefault();
-        stepPhoto(lotId, 1);
-      } else if (act === "lightbox") {
-        if (Date.now() < suppressClickUntil) {
-          ev.preventDefault();
-          return;
-        }
-        openLightbox(lotId);
+      var lid = actBtn.getAttribute("data-lot-id");
+      if (act === "prev-photo") { ev.preventDefault(); stepPhoto(lid, -1); }
+      else if (act === "next-photo") { ev.preventDefault(); stepPhoto(lid, 1); }
+      else if (act === "lightbox") {
+        if (Date.now() < suppressClickUntil) { ev.preventDefault(); return; }
+        openLightbox(lid);
       }
+      return;
+    }
+
+    var cardEl = ev.target.closest("[data-select-lot]");
+    if (cardEl && !ev.target.closest("a, button")) {
+      selectListing(cardEl.getAttribute("data-select-lot"), { pan: false });
+      return;
+    }
+
+    if (ev.target.closest("#reset-filters-btn")) {
+      state.area = "all";
+      state.budget = "within_cap";
+      state.tier = "all";
+      state.query = "";
+      if (searchInputEl) searchInputEl.value = "";
+      renderAll();
       return;
     }
 
@@ -737,23 +901,52 @@
     }
   });
 
-  /* Touch swipe on card galleries and lightbox */
+  if (searchInputEl) {
+    searchInputEl.addEventListener("input", function () {
+      state.query = searchInputEl.value;
+      renderAll();
+    });
+  }
+
+  if (sortSelectEl) {
+    sortSelectEl.addEventListener("change", function () {
+      state.sort = sortSelectEl.value;
+      renderAll();
+    });
+  }
+
+  if (lbCloseEl) lbCloseEl.addEventListener("click", closeLightbox);
+  if (lbPrevEl) lbPrevEl.addEventListener("click", function () { goLightbox(state.lightbox.idx - 1); });
+  if (lbNextEl) lbNextEl.addEventListener("click", function () { goLightbox(state.lightbox.idx + 1); });
+  if (lbEl) {
+    lbEl.addEventListener("click", function (ev) {
+      if (ev.target === lbEl || ev.target === lbStageEl) closeLightbox();
+    });
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if (state.lightbox) {
+      if (ev.key === "Escape") closeLightbox();
+      else if (ev.key === "ArrowLeft") goLightbox(state.lightbox.idx - 1);
+      else if (ev.key === "ArrowRight") goLightbox(state.lightbox.idx + 1);
+      return;
+    }
+    if (ev.key === "Escape" && state.selectedId) {
+      state.selectedId = null;
+      if (inspectorEl) inspectorEl.hidden = true;
+      updatePinSelection();
+    }
+  });
+
+  /* Touch swipe on inspector photo & lightbox */
   var touchStart = null;
   document.addEventListener("touchstart", function (ev) {
     if (!ev.touches || ev.touches.length !== 1) return;
     var t = ev.touches[0];
-    var media = ev.target.closest(".lot-media[data-lot-id]");
+    var media = ev.target.closest(".rp-media[data-lot-id]");
     var inLb = state.lightbox && ev.target.closest("#lightbox-stage");
-    if (!media && !inLb) {
-      touchStart = null;
-      return;
-    }
-    touchStart = {
-      x: t.clientX,
-      y: t.clientY,
-      lotId: media ? media.getAttribute("data-lot-id") : null,
-      inLb: Boolean(inLb)
-    };
+    if (!media && !inLb) { touchStart = null; return; }
+    touchStart = { x: t.clientX, y: t.clientY, lotId: media ? media.getAttribute("data-lot-id") : null, inLb: Boolean(inLb) };
   }, { passive: true });
 
   document.addEventListener("touchend", function (ev) {
@@ -766,37 +959,26 @@
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
     var delta = dx < 0 ? 1 : -1;
     suppressClickUntil = Date.now() + 350;
-    if (meta.inLb) {
-      stepLightbox(delta);
-    } else if (meta.lotId) {
-      stepPhoto(meta.lotId, delta);
-    }
+    if (meta.inLb) goLightbox(state.lightbox.idx + delta);
+    else if (meta.lotId) stepPhoto(meta.lotId, delta);
   }, { passive: true });
 
-  if (sortSelectEl) {
-    sortSelectEl.addEventListener("change", function () {
-      state.sort = sortSelectEl.value;
-      renderCatalog();
-    });
+  /* Boot */
+  initMap();
+
+  // Check #lot=... hash or open #1 on desktop by default (exact 3up places feel)
+  var hashMatch = (location.hash || "").match(/lot=([^&]+)/);
+  if (hashMatch) {
+    var wanted = decodeURIComponent(hashMatch[1]);
+    if (DATA.listings.some(function (x) { return x.id === wanted; })) {
+      state.selectedId = wanted;
+    }
+  }
+  if (!state.selectedId && !isMobile()) {
+    var initial = getFilteredListings();
+    if (initial.length) state.selectedId = initial[0].id;
   }
 
-  if (lbCloseEl) lbCloseEl.addEventListener("click", closeLightbox);
-  if (lbPrevEl) lbPrevEl.addEventListener("click", function () { stepLightbox(-1); });
-  if (lbNextEl) lbNextEl.addEventListener("click", function () { stepLightbox(1); });
-  if (lbEl) {
-    lbEl.addEventListener("click", function (ev) {
-      if (ev.target === lbEl || ev.target === lbStageEl) closeLightbox();
-    });
-  }
-
-  document.addEventListener("keydown", function (ev) {
-    if (!state.lightbox) return;
-    if (ev.key === "Escape") closeLightbox();
-    else if (ev.key === "ArrowLeft") stepLightbox(-1);
-    else if (ev.key === "ArrowRight") stepLightbox(1);
-  });
-
-  syncFilterButtons();
-  renderCatalog();
+  renderAll();
   loadLiveTalks();
 })();
