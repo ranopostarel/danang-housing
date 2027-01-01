@@ -488,57 +488,6 @@ window.PHUKET_CATALOG_DATA = {
     {
       "rank": 10,
       "tier": 1,
-      "tierLabel": "1BR + бассейн на крыше",
-      "formatKind": "whole",
-      "formatLabel": "1BR + бассейн на крыше",
-      "source": "Airbnb",
-      "sourceKind": "airbnb",
-      "id": "AB-1852608076808975000",
-      "name": "1 Bedroom Apartment with roof pool in Phuket Town",
-      "areaLabel": "Пхукет-Таун (Талат Яй)",
-      "areas": [
-        "town"
-      ],
-      "distKm": 14.45,
-      "lat": 7.9014,
-      "lng": 98.3785,
-      "rooms": "1BR + бассейн на крыше · 1 гость · 10 ночей",
-      "rating": "Новое",
-      "reviews": null,
-      "host": "Airbnb · проверено на 10–20.01",
-      "price7": 259,
-      "price7Orig": 318,
-      "price7Thb": 8800,
-      "price7Rub": 21800,
-      "perPerson7": 26,
-      "price10": null,
-      "perPerson10": null,
-      "priceNote": "~21 800 ₽",
-      "budgetStatus7": "target",
-      "budgetStatus10": null,
-      "budgetNote": "$26/ночь · ~21 800 ₽ all-in (макс. экономия)",
-      "elecTone": "ok",
-      "elecShort": "Включено в цену Airbnb",
-      "depositTone": "ok",
-      "depositShort": "Защита платежа Airbnb",
-      "pros": "Полноценная 1BR-квартира с бассейном на крыше в Пхукет-Тауне за $25,9/ночь",
-      "risks": "Новый лот без отзывов; городской район (до западных пляжей 25–30 мин)",
-      "url7": "https://www.airbnb.com/rooms/1852608076808975000?check_in=2027-01-10&check_out=2027-01-20&adults=1&currency=USD",
-      "url10": null,
-      "comboRooms": null,
-      "photos": [
-        "photos/03_1852608076808975000/01.jpg",
-        "photos/03_1852608076808975000/02.jpg",
-        "photos/03_1852608076808975000/03.jpg",
-        "photos/03_1852608076808975000/04.jpg",
-        "photos/03_1852608076808975000/05.jpg",
-        "photos/03_1852608076808975000/06.jpg"
-      ],
-      "exact7n": true
-    },
-    {
-      "rank": 11,
-      "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
       "formatLabel": "Отель / апарты",
@@ -588,7 +537,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 12,
+      "rank": 11,
       "tier": 1,
       "tierLabel": "Отдельный дом",
       "formatKind": "house",
@@ -639,7 +588,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 13,
+      "rank": 12,
       "tier": 1,
       "tierLabel": "Студия 25 м² у моря",
       "formatKind": "whole",
@@ -690,7 +639,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 14,
+      "rank": 13,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -741,7 +690,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 15,
+      "rank": 14,
       "tier": 1,
       "tierLabel": "Апартаменты / студия",
       "formatKind": "whole",
@@ -792,7 +741,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 16,
+      "rank": 15,
       "tier": 1,
       "tierLabel": "Апартаменты / студия",
       "formatKind": "whole",
@@ -843,7 +792,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 17,
+      "rank": 16,
       "tier": 1,
       "tierLabel": "Апартаменты / студия",
       "formatKind": "whole",
@@ -894,7 +843,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 18,
+      "rank": 17,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -945,7 +894,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 19,
+      "rank": 18,
       "tier": 1,
       "tierLabel": "Новая студия целиком",
       "formatKind": "whole",
@@ -996,7 +945,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 20,
+      "rank": 19,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1047,7 +996,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 21,
+      "rank": 20,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1098,7 +1047,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 22,
+      "rank": 21,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1149,7 +1098,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 23,
+      "rank": 22,
       "tier": 1,
       "tierLabel": "Новая студия (Baan Suksabai)",
       "formatKind": "whole",
@@ -1200,7 +1149,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 24,
+      "rank": 23,
       "tier": 1,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1251,7 +1200,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 25,
+      "rank": 24,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1302,7 +1251,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 26,
+      "rank": 25,
       "tier": 2,
       "tierLabel": "Апартаменты целиком",
       "formatKind": "whole",
@@ -1353,7 +1302,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 27,
+      "rank": 26,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1404,7 +1353,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 28,
+      "rank": 27,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1455,7 +1404,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 29,
+      "rank": 28,
       "tier": 2,
       "tierLabel": "Отдельный домик",
       "formatKind": "house",
@@ -1506,7 +1455,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 30,
+      "rank": 29,
       "tier": 2,
       "tierLabel": "Отель (Focus Hotel)",
       "formatKind": "house",
@@ -1557,7 +1506,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 31,
+      "rank": 30,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1608,7 +1557,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 32,
+      "rank": 31,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1659,7 +1608,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 33,
+      "rank": 32,
       "tier": 2,
       "tierLabel": "Отдельное бунгало",
       "formatKind": "house",
@@ -1710,7 +1659,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 34,
+      "rank": 33,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1761,7 +1710,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 35,
+      "rank": 34,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1812,7 +1761,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 36,
+      "rank": 35,
       "tier": 2,
       "tierLabel": "Апартаменты / студия",
       "formatKind": "whole",
@@ -1863,7 +1812,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 37,
+      "rank": 36,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -1914,7 +1863,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 38,
+      "rank": 37,
       "tier": 2,
       "tierLabel": "1BR · 50 м² (просторная)",
       "formatKind": "whole",
@@ -1965,7 +1914,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 39,
+      "rank": 38,
       "tier": 2,
       "tierLabel": "Студия с террасой",
       "formatKind": "house",
@@ -2016,7 +1965,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 40,
+      "rank": 39,
       "tier": 2,
       "tierLabel": "Кондо · бассейн + зал",
       "formatKind": "whole",
@@ -2067,7 +2016,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 41,
+      "rank": 40,
       "tier": 2,
       "tierLabel": "Лофт · балкон + вид на бассейн",
       "formatKind": "house",
@@ -2118,7 +2067,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 42,
+      "rank": 41,
       "tier": 2,
       "tierLabel": "1BR · 60 м² (огромная)",
       "formatKind": "whole",
@@ -2169,7 +2118,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 43,
+      "rank": 42,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -2220,7 +2169,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 44,
+      "rank": 43,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -2271,7 +2220,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 45,
+      "rank": 44,
       "tier": 3,
       "tierLabel": "Отдельный домик (Green House 2)",
       "formatKind": "house",
@@ -2322,7 +2271,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 46,
+      "rank": 45,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -2373,7 +2322,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 47,
+      "rank": 46,
       "tier": 3,
       "tierLabel": "Домик (The Beatles Lagoon)",
       "formatKind": "house",
@@ -2424,7 +2373,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 48,
+      "rank": 47,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -2475,7 +2424,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 49,
+      "rank": 48,
       "tier": 2,
       "tierLabel": "Отель / апарты",
       "formatKind": "hotel",
@@ -2526,7 +2475,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 50,
+      "rank": 49,
       "tier": 3,
       "tierLabel": "Новый отдельный дом",
       "formatKind": "house",
@@ -2577,7 +2526,7 @@ window.PHUKET_CATALOG_DATA = {
       "exact7n": true
     },
     {
-      "rank": 51,
+      "rank": 50,
       "tier": 3,
       "tierLabel": "Отдельный дом (Green House 1)",
       "formatKind": "house",
