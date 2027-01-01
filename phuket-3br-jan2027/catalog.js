@@ -5,16 +5,18 @@
   if (!DATA || !Array.isArray(DATA.listings)) return;
 
   var state = {
-    windowMode: "7n", // "7n" | "10n"
-    area: "all",      // "all" | "bangtao" | "cherngtalay" | "surin" | "kamala"
-    tier: "all",      // "all" | "1" | "2" | "3"
-    sort: "rank",     // "rank" | "price" | "dist"
+    windowMode: "7n",       // "7n" | "10n"
+    area: "all",            // "all" | "bangtao" | "cherngtalay" | "surin" | "kamala"
+    budget: "within_cap",   // "within_cap" | "target" | "over_cap"
+    tier: "all",            // "all" | "1" | "2" | "3"
+    sort: "rank",           // "rank" | "price" | "dist"
     photoIdx: {},
     lightbox: null
   };
 
   var gridEl = document.getElementById("catalog-grid");
   var countEl = document.getElementById("results-count");
+  var hiddenCapBtnEl = document.getElementById("hidden-cap-btn");
   var windowSummaryEl = document.getElementById("window-summary");
   var kpiAvailableEl = document.getElementById("kpi-available");
   var kpiRangeEl = document.getElementById("kpi-range");
@@ -56,6 +58,10 @@
     return mode === "10n" ? item.perPerson10 : item.perPerson7;
   }
 
+  function getBudgetStatus(item, mode) {
+    return mode === "10n" ? item.budgetStatus10 : item.budgetStatus7;
+  }
+
   function getUrl(item, mode) {
     return mode === "10n" ? (item.url10 || item.url7) : item.url7;
   }
@@ -65,37 +71,53 @@
     return getPrice(item, mode) !== null;
   }
 
+  function isOverCapInMode(item, mode) {
+    var st = getBudgetStatus(item, mode);
+    if (st === "over_cap") return true;
+    var p = getPrice(item, mode);
+    return p !== null && p > DATA.meta.budgetCapUsd;
+  }
+
   function computeWindowKpis() {
     var mode = state.windowMode;
     var priced = DATA.listings.filter(function (x) {
       return getPrice(x, mode) !== null;
     });
     var withinCap = priced.filter(function (x) {
-      return getPrice(x, mode) <= DATA.meta.budgetCapUsd;
+      return !isOverCapInMode(x, mode);
     });
-    var prices = priced.map(function (x) { return getPrice(x, mode); });
+    var inTarget = withinCap.filter(function (x) {
+      return getBudgetStatus(x, mode) === "target";
+    });
+    var overCapCount = DATA.listings.filter(function (x) {
+      return isOverCapInMode(x, mode);
+    }).length;
+
+    var prices = withinCap.map(function (x) { return getPrice(x, mode); });
     var minP = prices.length ? Math.min.apply(null, prices) : 0;
     var maxP = prices.length ? Math.max.apply(null, prices) : 0;
-    var minPP = priced.length
-      ? Math.min.apply(null, priced.map(function (x) { return getPerPerson(x, mode); }))
+    var minPP = withinCap.length
+      ? Math.min.apply(null, withinCap.map(function (x) { return getPerPerson(x, mode); }))
       : 0;
 
     if (kpiAvailableEl) {
-      kpiAvailableEl.textContent = priced.length + " из " + DATA.listings.length;
+      kpiAvailableEl.textContent = inTarget.length + " / " + withinCap.length;
     }
     if (kpiRangeEl) {
-      kpiRangeEl.textContent = priced.length ? (fmtUsd(minP) + " – " + fmtUsd(maxP)) : "По запросу";
+      kpiRangeEl.textContent = withinCap.length ? (fmtUsd(minP) + " – " + fmtUsd(maxP)) : "По запросу";
     }
     if (kpiPerPersonEl) {
-      kpiPerPersonEl.textContent = priced.length ? ("от " + fmtUsd(minPP) + "/чел.") : "—";
+      kpiPerPersonEl.textContent = withinCap.length ? ("от " + fmtUsd(minPP) + "/чел.") : "—";
     }
     if (windowSummaryEl) {
       if (mode === "7n") {
         windowSummaryEl.textContent =
-          "Окно 13–20.01 (7 ночей): " + withinCap.length + " лотов в лимите до $2 000 · оба концерта внутри окна";
+          "Окно 13–20.01 (7 ночей) · цель ≤ $1 700 ($570/чел.): " + inTarget.length +
+          " лотов · потолок $1 950 ($650/чел.): " + withinCap.length + " лотов · оба концерта внутри окна";
       } else {
         windowSummaryEl.textContent =
-          "Окно 10–20.01 (10 ночей): " + priced.length + " свободных на Airbnb (" + withinCap.length + " в лимите до $2 000)";
+          "Окно 10–20.01 (10 ночей) · в потолке ≤ $1 950: " + withinCap.length +
+          " лота (" + inTarget.length + " в цели ≤ $1 700) · ещё " + overCapCount + " дороже потолка скрыты по умолчанию";
       }
     }
   }
@@ -105,6 +127,17 @@
     var list = DATA.listings.filter(function (item) {
       if (state.area !== "all" && item.areas.indexOf(state.area) === -1) return false;
       if (state.tier !== "all" && String(item.tier) !== state.tier) return false;
+
+      var over = isOverCapInMode(item, mode);
+      var st = getBudgetStatus(item, mode);
+
+      if (state.budget === "within_cap") {
+        if (over) return false;
+      } else if (state.budget === "target") {
+        if (st !== "target") return false;
+      } else if (state.budget === "over_cap") {
+        if (!over) return false;
+      }
       return true;
     });
 
@@ -112,6 +145,10 @@
       var aAvail = isAvailableInMode(a, mode) ? 0 : 1;
       var bAvail = isAvailableInMode(b, mode) ? 0 : 1;
       if (aAvail !== bAvail) return aAvail - bAvail;
+
+      var aOver = isOverCapInMode(a, mode) ? 1 : 0;
+      var bOver = isOverCapInMode(b, mode) ? 1 : 0;
+      if (aOver !== bOver) return aOver - bOver;
 
       if (state.sort === "price") {
         var pa = getPrice(a, mode);
@@ -130,11 +167,28 @@
     return list;
   }
 
+  function budgetBadgeMeta(status, price) {
+    if (status === "target") {
+      return { tone: "ok", label: "В цели ≤ $1 700" };
+    }
+    if (status === "buffer") {
+      return { tone: "warn", label: "Буфер ≤ $1 950" };
+    }
+    if (status === "buffer_edge") {
+      return { tone: "warn", label: "На грани $1 950" };
+    }
+    if (status === "over_cap" || (typeof price === "number" && price > DATA.meta.budgetCapUsd)) {
+      var overBy = typeof price === "number" ? " (+" + fmtUsd(price - DATA.meta.budgetCapUsd) + ")" : "";
+      return { tone: "bad", label: "Выше потолка" + overBy };
+    }
+    return { tone: "neutral", label: "Ждём ставку" };
+  }
+
   function renderPriceBlock(item) {
     var mode = state.windowMode;
     var price = getPrice(item, mode);
     var pp = getPerPerson(item, mode);
-    var cap = DATA.meta.budgetCapUsd;
+    var st = getBudgetStatus(item, mode);
 
     if (item.sourceKind === "agency") {
       return (
@@ -147,18 +201,21 @@
     if (price === null) {
       var otherLabel = mode === "10n"
         ? "Занято на 10–20.01 · 7н: " + fmtUsd(item.price7) + " (" + fmtUsd(item.perPerson7) + "/чел.)"
-        : "Только окно 10–20.01 · 10н: " + fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)";
+        : "Только 10–20.01 · 10н: " + fmtUsd(item.price10) + " (" + fmtUsd(item.perPerson10) + "/чел.)";
+      var overBadge = isOverCapInMode(item, mode)
+        ? '<span class="price-flag"><span class="dot dot-bad" aria-hidden="true"></span>Выше потолка</span>'
+        : "";
       return (
         '<div class="price-row">' +
           '<div class="price-note">' + esc(otherLabel) + '</div>' +
+          overBadge +
         '</div>'
       );
     }
 
-    var overBudget = price > cap;
-    var flagHtml = overBudget
-      ? '<span class="price-flag"><span class="dot dot-bad" aria-hidden="true"></span>Выше $2 000</span>'
-      : '<span class="price-flag"><span class="dot dot-ok" aria-hidden="true"></span>В бюджете</span>';
+    var badge = budgetBadgeMeta(st, price);
+    var flagHtml =
+      '<span class="price-flag"><span class="dot dot-' + esc(badge.tone) + '" aria-hidden="true"></span>' + esc(badge.label) + '</span>';
 
     return (
       '<div class="price-row">' +
@@ -181,7 +238,7 @@
           '</div>' +
           '<div class="direct-mid">' +
             '<div class="direct-title">Прямой каталог агентства</div>' +
-            '<div class="direct-sub">Запрашиваем живую ставку на январь и свежее видео комнат</div>' +
+            '<div class="direct-sub">Цель ≤ $1 700, жёсткий потолок ≤ $1 950 all-in — ждём ставку и видео</div>' +
           '</div>' +
           '<div class="direct-top">' +
             '<span>' + esc(item.areaLabel) + '</span>' +
@@ -224,6 +281,7 @@
   function renderCard(item) {
     var mode = state.windowMode;
     var avail = isAvailableInMode(item, mode);
+    var over = isOverCapInMode(item, mode);
     var url = getUrl(item, mode);
     var ratingStr = item.reviews
       ? item.rating + " (" + item.reviews + ")"
@@ -242,7 +300,7 @@
     }
 
     return (
-      '<article class="lot-card' + (avail ? "" : " is-unavailable") + '"' +
+      '<article class="lot-card' + (!avail || over ? " is-unavailable" : "") + '"' +
         ' data-note-card="' + esc(item.id) + '"' +
         ' data-note-title="#' + item.rank + ' ' + esc(item.name) + '"' +
         ' data-surface="grouped">' +
@@ -258,6 +316,10 @@
           '</div>' +
           renderPriceBlock(item) +
           '<div class="lot-facts">' +
+            '<div class="fact-row">' +
+              '<span class="fact-k">Бюджет</span>' +
+              '<span class="fact-v fact-v-muted">' + esc(item.budgetNote) + '</span>' +
+            '</div>' +
             '<div class="fact-row">' +
               '<span class="fact-k">Свет</span>' +
               '<span class="fact-v"><span class="dot dot-' + esc(item.elecTone) + '" aria-hidden="true"></span><span>' + esc(item.elecShort) + '</span></span>' +
@@ -285,9 +347,24 @@
 
   function renderCatalog() {
     computeWindowKpis();
+    var mode = state.windowMode;
     var items = filteredListings();
+    var hiddenOverCap = DATA.listings.filter(function (item) {
+      if (state.area !== "all" && item.areas.indexOf(state.area) === -1) return false;
+      return isOverCapInMode(item, mode);
+    }).length;
+
     if (countEl) {
       countEl.textContent = "Показано " + items.length + " из " + DATA.listings.length;
+    }
+
+    if (hiddenCapBtnEl) {
+      if (state.budget !== "over_cap" && hiddenOverCap > 0) {
+        hiddenCapBtnEl.hidden = false;
+        hiddenCapBtnEl.textContent = "Скрыто сверх потолка $1 950: " + hiddenOverCap;
+      } else {
+        hiddenCapBtnEl.hidden = true;
+      }
     }
 
     if (!items.length) {
@@ -301,6 +378,7 @@
         resetBtn.addEventListener("click", function () {
           state.area = "all";
           state.tier = "all";
+          state.budget = "within_cap";
           syncFilterButtons();
           renderCatalog();
         });
@@ -317,6 +395,9 @@
     });
     document.querySelectorAll("[data-area]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-area") === state.area ? "true" : "false");
+    });
+    document.querySelectorAll("[data-budget]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-budget") === state.budget ? "true" : "false");
     });
     document.querySelectorAll("[data-tier]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", btn.getAttribute("data-tier") === state.tier ? "true" : "false");
@@ -493,9 +574,33 @@
       return;
     }
 
+    var budgetBtn = ev.target.closest("[data-budget]");
+    if (budgetBtn) {
+      state.budget = budgetBtn.getAttribute("data-budget");
+      if (state.budget !== "over_cap" && state.tier === "3") {
+        state.tier = "all";
+      }
+      syncFilterButtons();
+      renderCatalog();
+      return;
+    }
+
     var tierBtn = ev.target.closest("[data-tier]");
     if (tierBtn) {
       state.tier = tierBtn.getAttribute("data-tier");
+      if (state.tier === "3") {
+        state.budget = "over_cap";
+      } else if (state.budget === "over_cap" && state.tier === "1" && state.windowMode === "7n") {
+        state.budget = "within_cap";
+      }
+      syncFilterButtons();
+      renderCatalog();
+      return;
+    }
+
+    if (ev.target.closest("#hidden-cap-btn")) {
+      state.budget = "over_cap";
+      state.tier = "all";
       syncFilterButtons();
       renderCatalog();
       return;

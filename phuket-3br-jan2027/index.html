@@ -17,16 +17,16 @@
       <div class="head-row">
         <div class="head-copy">
           <h1 class="page-title">Пхукет · 3 спальни</h1>
-          <p class="page-sub" id="window-summary">Окно 13–20.01 (7 ночей) · 3 взрослых · лимит до $2 000 · концерты Lotus Arena 14.01 и LAVA 19.01</p>
+          <p class="page-sub" id="window-summary">Окно 13–20.01 (7 ночей) · цель $1 500–$1 700 (≤ $570/чел.) · жёсткий потолок $1 950 (≤ $650/чел.)</p>
         </div>
         <div class="head-metrics" data-numeric="true">
           <div class="kpi-item">
-            <span class="kpi-val" id="kpi-available">13 из 17</span>
-            <span class="kpi-label">Доступно с ценой</span>
+            <span class="kpi-val" id="kpi-available">10 / 13</span>
+            <span class="kpi-label">В цели / до $1 950</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-val" id="kpi-range">$537 – $1 843</span>
-            <span class="kpi-label">Диапазон объекта</span>
+            <span class="kpi-label">В рамках потолка</span>
           </div>
           <div class="kpi-item">
             <span class="kpi-val" id="kpi-per-person">от $179/чел.</span>
@@ -60,6 +60,12 @@
             <button type="button" class="pill-btn" data-area="kamala" aria-pressed="false">Камала</button>
           </div>
           <span class="filter-divider" aria-hidden="true"></span>
+          <div class="filter-group" role="group" aria-label="Бюджет и потолок $1 950">
+            <button type="button" class="pill-btn" data-budget="within_cap" aria-pressed="true">До $1 950</button>
+            <button type="button" class="pill-btn" data-budget="target" aria-pressed="false">Цель ≤ $1 700</button>
+            <button type="button" class="pill-btn" data-budget="over_cap" aria-pressed="false">Сверх потолка</button>
+          </div>
+          <span class="filter-divider" aria-hidden="true"></span>
           <div class="filter-group" role="group" aria-label="Тир отбора">
             <button type="button" class="pill-btn" data-tier="all" aria-pressed="true">Все тиры</button>
             <button type="button" class="pill-btn" data-tier="1" aria-pressed="false">Тир 1</button>
@@ -73,7 +79,10 @@
 
   <main class="shell">
     <div class="results-meta">
-      <span class="results-count" id="results-count">Показано 17 из 17</span>
+      <div class="results-left">
+        <span class="results-count" id="results-count">Показано 16 из 17</span>
+        <button type="button" class="cap-note-btn" id="hidden-cap-btn" hidden></button>
+      </div>
       <div class="results-right">
         <a class="anchor-link" href="#agencies">Статус агентств</a>
         <select id="sort-select" class="sort-select" aria-label="Сортировка лотов">
