@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T14:13:00+07:00",
+  "updated_at": "2027-01-01T14:47:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 12,
+    "replied": 13,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "lofty_villas_2",
+      "name": "Lofty Villas (#2)",
+      "channel": "WhatsApp",
+      "contact": "+66995875239",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T14:46:00+07:00",
+      "summary": "Прислали 4 ссылки на 13–20.01 без цен (Naithon house, Oxygen A3/A4, Panora G701). Запросили подтверждение цены до 34–40 тыс. бат all-in, расчёт коммуналки/депозита или более доступные аналоги.",
+      "options": []
+    },
     {
       "id": "r145_66952791680",
       "name": "Phuket Agency (R145 #5)",
