@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T14:47:00+07:00",
+  "updated_at": "2027-01-01T15:12:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 13,
+    "replied": 14,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "villacarte",
+      "name": "VillaCarte (Ирина)",
+      "channel": "WhatsApp",
+      "contact": "+66892900110",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T15:11:00+07:00",
+      "summary": "Отказ по 3BR-виллам на 13–20.01: минимальная ставка от $1 000/ночь. Запросили более простые 3BR-апартаменты или таунхаусы (включая Таланг, Кату, Си Сунтон) у них или партнёров в бюджете $1 000–$1 200 за 7 ночей.",
+      "options": []
+    },
     {
       "id": "lofty_villas_2",
       "name": "Lofty Villas (#2)",
