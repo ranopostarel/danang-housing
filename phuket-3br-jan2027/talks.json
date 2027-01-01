@@ -1,21 +1,32 @@
 {
-  "updated_at": "2027-01-01T12:11:00+07:00",
+  "updated_at": "2027-01-01T12:17:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 10,
+    "replied": 11,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "villa_finder",
+      "name": "Villa Finder (24/7 Concierge)",
+      "channel": "WhatsApp",
+      "contact": "+6582410889",
+      "tone": "bad",
+      "status_label": "Отказ",
+      "last_reply_at": "2027-01-01T12:15:00+07:00",
+      "summary": "Отказ по бюджету: самый дешёвый свободный 3BR на 13–20.01 начинается от ~$6 000. Контакт закрыт.",
+      "options": []
+    },
     {
       "id": "lofty_villas",
       "name": "Lofty Villas",
       "channel": "WhatsApp",
       "contact": "+66924754984",
-      "tone": "warn",
-      "status_label": "Дожим отправлен",
-      "last_reply_at": "2027-01-01T12:08:00+07:00",
-      "summary": "Снизили цену на Panora G701 (Сурин, 3BR, 110 м²) до 66 000 бат (~$1 950), но Косте слишком дорого. Вежливо отказались и опустили ориентир до 48–55 тыс. бат ($1 400–$1 650) all-in.",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T12:13:00+07:00",
+      "summary": "Снизили цену на Panora G701 (Сурин, 3BR, 110 м²) до 66 000 бат (~$1 950), но Косте слишком дорого (цель до $1 000). Вежливо отказались, диалог закрыт.",
       "options": [
         {
           "title": "Panora G701 (Surin, 3BR, 110 м²) — отклонено (дорого)",
