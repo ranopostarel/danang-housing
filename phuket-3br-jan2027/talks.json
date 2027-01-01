@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T12:17:00+07:00",
+  "updated_at": "2027-01-01T14:13:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 11,
+    "replied": 12,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "r145_66952791680",
+      "name": "Phuket Agency (R145 #5)",
+      "channel": "WhatsApp",
+      "contact": "+66952791680",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T14:12:00+07:00",
+      "summary": "Нет свободных 3BR вариантов на 13–20 января в бюджете до 40 000 бат. Контакт закрыт.",
+      "options": []
+    },
     {
       "id": "villa_finder",
       "name": "Villa Finder (24/7 Concierge)",
