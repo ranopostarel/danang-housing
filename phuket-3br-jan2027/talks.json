@@ -1,9 +1,9 @@
 {
-  "updated_at": "2027-01-01T11:07:00+07:00",
+  "updated_at": "2027-01-01T11:19:30+07:00",
   "stats": {
-    "wa_delivered": 24,
+    "wa_delivered": 25,
     "tg_delivered": 10,
-    "replied": 1,
+    "replied": 2,
     "options_total": 0
   },
   "talks": [
@@ -16,6 +16,17 @@
       "status_label": "Нет мест",
       "last_reply_at": "2027-01-01T11:06:00+07:00",
       "summary": "Отказ: только люксовые виллы с персоналом, 3BR в бюджете до $1 950–$2 000 на 13–20.01 нет. Контакт закрыт.",
+      "options": []
+    },
+    {
+      "id": "zen_real_property",
+      "name": "ZEN Real Property (Cherngtalay/Bang Tao)",
+      "channel": "WhatsApp",
+      "contact": "+66959435148",
+      "tone": "bad",
+      "status_label": "Нет мест",
+      "last_reply_at": "2027-01-01T11:18:00+07:00",
+      "summary": "Отказ: нет 3BR в бюджете на 13–20.01 (у агентства минимальный ценник от 1 млн бат). Контакт закрыт.",
       "options": []
     }
   ],
@@ -163,6 +174,12 @@
       "name": "Phuket Agency (R145 #11)",
       "contact": "+66993582318",
       "ts": "2027-01-01T11:05:23.215045+07:00"
+    },
+    {
+      "id": "villa_finder",
+      "name": "Villa Finder (24/7 Concierge)",
+      "contact": "+6582410889",
+      "ts": "2027-01-01T11:19:49.784466+07:00"
     }
   ],
   "tg_delivered": [
