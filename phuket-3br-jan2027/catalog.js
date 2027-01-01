@@ -26,11 +26,60 @@
   var sortSelectEl = document.getElementById("sort-select");
 
   var lbEl = document.getElementById("lightbox");
+  var lbStageEl = document.getElementById("lightbox-stage");
   var lbImgEl = document.getElementById("lightbox-img");
   var lbCapEl = document.getElementById("lightbox-caption");
+  var lbThumbsEl = document.getElementById("lightbox-thumbs");
   var lbPrevEl = document.getElementById("lightbox-prev");
   var lbNextEl = document.getElementById("lightbox-next");
   var lbCloseEl = document.getElementById("lightbox-close");
+
+  var preloaded = {};
+  var suppressClickUntil = 0;
+
+  var ROOM_LABELS = {
+    cover: "Обложка",
+    living: "Гостиная",
+    bedroom1: "Спальня 1",
+    bedroom2: "Спальня 2",
+    bedroom3: "Спальня 3",
+    bathroom1: "Санузел 1",
+    bathroom2: "Санузел 2",
+    kitchen: "Кухня",
+    dining: "Столовая",
+    dining_patio: "Столовая",
+    dining_or_extra: "Столовая",
+    gym: "Зал",
+    pool: "Бассейн",
+    balcony: "Балкон",
+    courtyard: "Двор",
+    terrace_yard: "Терраса",
+    backyard_patio: "Патио",
+    yard_patio: "Патио",
+    exterior: "Территория",
+    exterior_extra: "Территория"
+  };
+
+  function photoLabel(src) {
+    if (!src) return "";
+    var m = String(src).match(/\/\d+_([a-z0-9_]+)\.[^.]+$/i);
+    if (!m) return "";
+    return ROOM_LABELS[m[1].toLowerCase()] || "";
+  }
+
+  function preloadPhoto(src) {
+    if (!src || preloaded[src]) return;
+    preloaded[src] = true;
+    var im = new Image();
+    im.decoding = "async";
+    im.src = src;
+  }
+
+  function preloadNeighbors(photos, idx) {
+    if (!photos || photos.length < 2) return;
+    preloadPhoto(photos[(idx + 1) % photos.length]);
+    preloadPhoto(photos[(idx - 1 + photos.length) % photos.length]);
+  }
 
   function fmtUsd(n) {
     if (typeof n !== "number" || !isFinite(n)) return "";
@@ -250,16 +299,19 @@
 
     var idx = state.photoIdx[item.id] || 0;
     var total = item.photos.length;
+    var room = photoLabel(item.photos[idx]);
     var dotsHtml = item.photos.map(function (_p, i) {
       return '<span class="media-dot' + (i === idx ? " is-active" : "") + '"></span>';
     }).join("");
 
     var badgeText = "#" + item.rank + " · " + item.tierLabel + (item.tag ? " · " + item.tag : "");
+    var counterHtml = (room ? '<span class="media-room">' + esc(room) + '</span><span class="media-sep">·</span>' : "") +
+      '<span class="media-num">' + (idx + 1) + '/' + total + '</span>';
 
     return (
       '<div class="lot-media" data-lot-id="' + esc(item.id) + '">' +
         '<button type="button" class="lot-photo-btn" data-action="lightbox" data-lot-id="' + esc(item.id) + '" aria-label="Открыть фото: ' + esc(item.name) + '">' +
-          '<img class="lot-photo" src="' + esc(item.photos[idx]) + '" alt="' + esc(item.name) + '" loading="lazy" decoding="async">' +
+          '<img class="lot-photo" src="' + esc(item.photos[idx]) + '" alt="' + esc(item.name + (room ? " — " + room : "")) + '" loading="lazy" decoding="async">' +
         '</button>' +
         '<span class="media-rank">' + esc(badgeText) + '</span>' +
         (total > 1
@@ -272,7 +324,7 @@
               '</button>' +
             '</div>' +
             '<div class="media-dots" aria-hidden="true">' + dotsHtml + '</div>' +
-            '<span class="media-counter">' + (idx + 1) + '/' + total + '</span>'
+            '<span class="media-counter">' + counterHtml + '</span>'
           : "") +
       '</div>'
     );
@@ -410,17 +462,49 @@
     var cur = state.photoIdx[lotId] || 0;
     var next = (cur + delta + item.photos.length) % item.photos.length;
     state.photoIdx[lotId] = next;
+    preloadNeighbors(item.photos, next);
 
     var mediaEl = gridEl.querySelector('.lot-media[data-lot-id="' + lotId + '"]');
     if (!mediaEl) return;
+    var room = photoLabel(item.photos[next]);
     var img = mediaEl.querySelector(".lot-photo");
-    if (img) img.src = item.photos[next];
+    if (img) {
+      img.src = item.photos[next];
+      img.alt = item.name + (room ? " — " + room : "");
+    }
     var counter = mediaEl.querySelector(".media-counter");
-    if (counter) counter.textContent = (next + 1) + "/" + item.photos.length;
+    if (counter) {
+      counter.innerHTML =
+        (room ? '<span class="media-room">' + esc(room) + '</span><span class="media-sep">·</span>' : "") +
+        '<span class="media-num">' + (next + 1) + '/' + item.photos.length + '</span>';
+    }
     var dots = mediaEl.querySelectorAll(".media-dot");
     dots.forEach(function (d, i) {
       d.classList.toggle("is-active", i === next);
     });
+  }
+
+  function renderLightboxThumbs() {
+    if (!lbThumbsEl || !state.lightbox) return;
+    var item = state.lightbox.item;
+    var idx = state.lightbox.idx;
+    if (item.photos.length < 2) {
+      lbThumbsEl.hidden = true;
+      lbThumbsEl.innerHTML = "";
+      return;
+    }
+    lbThumbsEl.hidden = false;
+    lbThumbsEl.innerHTML = item.photos.map(function (src, i) {
+      var room = photoLabel(src);
+      var lbl = (room ? room + " · " : "") + (i + 1) + "/" + item.photos.length;
+      return (
+        '<button type="button" class="lightbox-thumb' + (i === idx ? " is-active" : "") + '"' +
+          ' role="tab" aria-selected="' + (i === idx ? "true" : "false") + '"' +
+          ' data-lb-idx="' + i + '" aria-label="' + esc(lbl) + '" title="' + esc(lbl) + '">' +
+          '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
+        '</button>'
+      );
+    }).join("");
   }
 
   function openLightbox(lotId) {
@@ -428,6 +512,7 @@
     if (!item || !item.photos || !item.photos.length) return;
     var idx = state.photoIdx[lotId] || 0;
     state.lightbox = { item: item, idx: idx };
+    renderLightboxThumbs();
     updateLightbox();
     lbEl.hidden = false;
     document.body.style.overflow = "hidden";
@@ -438,12 +523,26 @@
     if (!state.lightbox) return;
     var item = state.lightbox.item;
     var idx = state.lightbox.idx;
+    var room = photoLabel(item.photos[idx]);
     lbImgEl.src = item.photos[idx];
-    lbImgEl.alt = item.name;
-    lbCapEl.textContent = "#" + item.rank + " " + item.name + " · " + (idx + 1) + " / " + item.photos.length;
+    lbImgEl.alt = item.name + (room ? " — " + room : "");
+    lbCapEl.textContent = (idx + 1) + " / " + item.photos.length + (room ? " · " + room : "") + " · #" + item.rank + " " + item.name;
     var multi = item.photos.length > 1;
     lbPrevEl.hidden = !multi;
     lbNextEl.hidden = !multi;
+    preloadNeighbors(item.photos, idx);
+
+    if (lbThumbsEl) {
+      var btns = lbThumbsEl.querySelectorAll(".lightbox-thumb");
+      btns.forEach(function (btn, i) {
+        var active = i === idx;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        if (active && typeof btn.scrollIntoView === "function") {
+          btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+        }
+      });
+    }
   }
 
   function closeLightbox() {
@@ -452,14 +551,20 @@
     document.body.style.overflow = "";
   }
 
-  function stepLightbox(delta) {
+  function goLightbox(nextIdx) {
     if (!state.lightbox) return;
     var photos = state.lightbox.item.photos;
-    if (photos.length < 2) return;
-    state.lightbox.idx = (state.lightbox.idx + delta + photos.length) % photos.length;
-    state.photoIdx[state.lightbox.item.id] = state.lightbox.idx;
+    if (!photos.length) return;
+    var norm = ((nextIdx % photos.length) + photos.length) % photos.length;
+    state.lightbox.idx = norm;
+    state.photoIdx[state.lightbox.item.id] = norm;
     updateLightbox();
     stepPhoto(state.lightbox.item.id, 0);
+  }
+
+  function stepLightbox(delta) {
+    if (!state.lightbox || state.lightbox.item.photos.length < 2) return;
+    goLightbox(state.lightbox.idx + delta);
   }
 
   function fmtTimeShort(iso) {
@@ -617,10 +722,56 @@
         ev.preventDefault();
         stepPhoto(lotId, 1);
       } else if (act === "lightbox") {
+        if (Date.now() < suppressClickUntil) {
+          ev.preventDefault();
+          return;
+        }
         openLightbox(lotId);
       }
+      return;
+    }
+
+    var lbThumb = ev.target.closest("[data-lb-idx]");
+    if (lbThumb && state.lightbox) {
+      goLightbox(parseInt(lbThumb.getAttribute("data-lb-idx"), 10));
     }
   });
+
+  /* Touch swipe on card galleries and lightbox */
+  var touchStart = null;
+  document.addEventListener("touchstart", function (ev) {
+    if (!ev.touches || ev.touches.length !== 1) return;
+    var t = ev.touches[0];
+    var media = ev.target.closest(".lot-media[data-lot-id]");
+    var inLb = state.lightbox && ev.target.closest("#lightbox-stage");
+    if (!media && !inLb) {
+      touchStart = null;
+      return;
+    }
+    touchStart = {
+      x: t.clientX,
+      y: t.clientY,
+      lotId: media ? media.getAttribute("data-lot-id") : null,
+      inLb: Boolean(inLb)
+    };
+  }, { passive: true });
+
+  document.addEventListener("touchend", function (ev) {
+    if (!touchStart || !ev.changedTouches || !ev.changedTouches.length) return;
+    var t = ev.changedTouches[0];
+    var dx = t.clientX - touchStart.x;
+    var dy = t.clientY - touchStart.y;
+    var meta = touchStart;
+    touchStart = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    var delta = dx < 0 ? 1 : -1;
+    suppressClickUntil = Date.now() + 350;
+    if (meta.inLb) {
+      stepLightbox(delta);
+    } else if (meta.lotId) {
+      stepPhoto(meta.lotId, delta);
+    }
+  }, { passive: true });
 
   if (sortSelectEl) {
     sortSelectEl.addEventListener("change", function () {
@@ -634,7 +785,7 @@
   if (lbNextEl) lbNextEl.addEventListener("click", function () { stepLightbox(1); });
   if (lbEl) {
     lbEl.addEventListener("click", function (ev) {
-      if (ev.target === lbEl) closeLightbox();
+      if (ev.target === lbEl || ev.target === lbStageEl) closeLightbox();
     });
   }
 

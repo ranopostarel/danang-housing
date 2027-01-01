@@ -44,7 +44,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Свет оплачивается наличными отдельно; на 10 ночей со светом итог вплотную к потолку $1 950",
       url7: "https://www.airbnb.com/rooms/1239092022735013679?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1239092022735013679?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/09_AB-013679_1.jpg", "photos/09_AB-013679_2.jpg"],
+      photos: [
+        "photos/gallery/01_AB-1239092022735013679/01_cover.jpg",
+        "photos/gallery/01_AB-1239092022735013679/02_living.jpg",
+        "photos/gallery/01_AB-1239092022735013679/03_bedroom1.jpg",
+        "photos/gallery/01_AB-1239092022735013679/04_bedroom2.jpg",
+        "photos/gallery/01_AB-1239092022735013679/05_bedroom3.jpg",
+        "photos/gallery/01_AB-1239092022735013679/06_bathroom1.jpg",
+        "photos/gallery/01_AB-1239092022735013679/07_kitchen.jpg",
+        "photos/gallery/01_AB-1239092022735013679/08_bathroom2.jpg",
+        "photos/gallery/01_AB-1239092022735013679/09_dining_or_extra.jpg",
+        "photos/gallery/01_AB-1239092022735013679/10_exterior.jpg"
+      ],
       tag: "Фаворит · в цели"
     },
     {
@@ -78,7 +89,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Условия по электричеству и залогу не раскрыты в карточке; занята на 10 ночей",
       url7: "https://www.airbnb.com/rooms/1238883736617833789?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1238883736617833789?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/10_AB-833789_1.jpg", "photos/10_AB-833789_2.jpg"],
+      photos: [
+        "photos/gallery/02_AB-1238883736617833789/01_cover.jpg",
+        "photos/gallery/02_AB-1238883736617833789/02_living.jpg",
+        "photos/gallery/02_AB-1238883736617833789/03_bedroom1.jpg",
+        "photos/gallery/02_AB-1238883736617833789/04_bedroom2.jpg",
+        "photos/gallery/02_AB-1238883736617833789/05_bedroom3.jpg",
+        "photos/gallery/02_AB-1238883736617833789/06_bathroom1.jpg",
+        "photos/gallery/02_AB-1238883736617833789/07_kitchen.jpg",
+        "photos/gallery/02_AB-1238883736617833789/08_bathroom2.jpg",
+        "photos/gallery/02_AB-1238883736617833789/09_dining_or_extra.jpg",
+        "photos/gallery/02_AB-1238883736617833789/10_terrace_yard.jpg"
+      ],
       tag: null
     },
     {
@@ -112,7 +134,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "5,2 км до Lotus Arena (нужен трансфер через перевал); занята на 10 ночей",
       url7: "https://www.airbnb.com/rooms/53350006?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/53350006?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/05_AB-350006_1.jpg", "photos/05_AB-350006_2.jpg"],
+      photos: [
+        "photos/gallery/03_AB-53350006/01_cover.jpg",
+        "photos/gallery/03_AB-53350006/02_living.jpg",
+        "photos/gallery/03_AB-53350006/03_bedroom1.jpg",
+        "photos/gallery/03_AB-53350006/04_bedroom2.jpg",
+        "photos/gallery/03_AB-53350006/05_bedroom3.jpg",
+        "photos/gallery/03_AB-53350006/06_bathroom1.jpg",
+        "photos/gallery/03_AB-53350006/07_kitchen.jpg",
+        "photos/gallery/03_AB-53350006/08_bathroom2.jpg",
+        "photos/gallery/03_AB-53350006/09_dining_or_extra.jpg",
+        "photos/gallery/03_AB-53350006/10_terrace_yard.jpg"
+      ],
       tag: "Лучшая цена / качество"
     },
     {
@@ -146,7 +179,17 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Всего 6 отзывов (4.67), свет не раскрыт; 10-ночной тариф выше потолка на +$454",
       url7: "https://www.airbnb.com/rooms/1461309433753199792?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1461309433753199792?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/12_AB-199792_1.jpg", "photos/12_AB-199792_2.jpg"],
+      photos: [
+        "photos/gallery/04_AB-1461309433753199792/01_cover.jpg",
+        "photos/gallery/04_AB-1461309433753199792/02_living.jpg",
+        "photos/gallery/04_AB-1461309433753199792/03_bedroom1.jpg",
+        "photos/gallery/04_AB-1461309433753199792/04_bedroom2.jpg",
+        "photos/gallery/04_AB-1461309433753199792/05_bedroom3.jpg",
+        "photos/gallery/04_AB-1461309433753199792/06_bathroom1.jpg",
+        "photos/gallery/04_AB-1461309433753199792/07_kitchen.jpg",
+        "photos/gallery/04_AB-1461309433753199792/08_bathroom2.jpg",
+        "photos/gallery/04_AB-1461309433753199792/09_exterior_extra.jpg"
+      ],
       tag: null
     },
     {
@@ -180,7 +223,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Возможен дневной шум от стройки рядом; рейтинг 4.5 (6 отзывов); занят на 10 ночей",
       url7: "https://www.airbnb.com/rooms/53164049?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/53164049?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/18_AB-164049_1.jpg", "photos/18_AB-164049_2.jpg"],
+      photos: [
+        "photos/gallery/05_AB-53164049/01_cover.jpg",
+        "photos/gallery/05_AB-53164049/02_living.jpg",
+        "photos/gallery/05_AB-53164049/03_bedroom1.jpg",
+        "photos/gallery/05_AB-53164049/04_bedroom2.jpg",
+        "photos/gallery/05_AB-53164049/05_bedroom3.jpg",
+        "photos/gallery/05_AB-53164049/06_bathroom1.jpg",
+        "photos/gallery/05_AB-53164049/07_kitchen.jpg",
+        "photos/gallery/05_AB-53164049/08_bathroom2.jpg",
+        "photos/gallery/05_AB-53164049/09_dining_or_extra.jpg",
+        "photos/gallery/05_AB-53164049/10_terrace_yard.jpg"
+      ],
       tag: "≤ $500/чел. · 296 м²"
     },
     {
@@ -214,7 +268,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "В буфере выше $1 700, но дешевле по all-in многих вилл со светом; занята на 10 ночей",
       url7: "https://www.airbnb.com/rooms/1019957473103537820?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1019957473103537820?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/13_AB-537820_1.jpg", "photos/13_AB-537820_2.jpg"],
+      photos: [
+        "photos/gallery/06_AB-1019957473103537820/01_cover.jpg",
+        "photos/gallery/06_AB-1019957473103537820/02_living.jpg",
+        "photos/gallery/06_AB-1019957473103537820/03_bedroom1.jpg",
+        "photos/gallery/06_AB-1019957473103537820/04_bedroom2.jpg",
+        "photos/gallery/06_AB-1019957473103537820/05_bedroom3.jpg",
+        "photos/gallery/06_AB-1019957473103537820/06_bathroom1.jpg",
+        "photos/gallery/06_AB-1019957473103537820/07_kitchen.jpg",
+        "photos/gallery/06_AB-1019957473103537820/08_bathroom2.jpg",
+        "photos/gallery/06_AB-1019957473103537820/09_dining_or_extra.jpg",
+        "photos/gallery/06_AB-1019957473103537820/10_terrace_yard.jpg"
+      ],
       tag: "Свет включён · all-in"
     },
     {
@@ -248,7 +313,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "6,8 км до Lotus Arena (самая дальняя точка списка); 10-ночной тариф выше потолка на +$447",
       url7: "https://www.airbnb.com/rooms/1560738472073929097?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1560738472073929097?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/11_AB-929097_1.jpg", "photos/11_AB-929097_2.jpg"],
+      photos: [
+        "photos/gallery/07_AB-1560738472073929097/01_cover.jpg",
+        "photos/gallery/07_AB-1560738472073929097/02_living.jpg",
+        "photos/gallery/07_AB-1560738472073929097/03_bedroom1.jpg",
+        "photos/gallery/07_AB-1560738472073929097/04_bedroom2.jpg",
+        "photos/gallery/07_AB-1560738472073929097/05_bedroom3.jpg",
+        "photos/gallery/07_AB-1560738472073929097/06_bathroom1.jpg",
+        "photos/gallery/07_AB-1560738472073929097/07_kitchen.jpg",
+        "photos/gallery/07_AB-1560738472073929097/08_gym.jpg",
+        "photos/gallery/07_AB-1560738472073929097/09_dining_or_extra.jpg",
+        "photos/gallery/07_AB-1560738472073929097/10_exterior_extra.jpg"
+      ],
       tag: null
     },
     {
@@ -282,7 +358,17 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Классический тайский интерьер проще, чем в Тире 1; занята на 10 ночей",
       url7: "https://www.airbnb.com/rooms/28793169?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/28793169?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/07_AB-793169_1.jpg", "photos/07_AB-793169_2.jpg"],
+      photos: [
+        "photos/gallery/08_AB-28793169/01_cover.jpg",
+        "photos/gallery/08_AB-28793169/02_living.jpg",
+        "photos/gallery/08_AB-28793169/03_bedroom1.jpg",
+        "photos/gallery/08_AB-28793169/04_bedroom2.jpg",
+        "photos/gallery/08_AB-28793169/05_bedroom3.jpg",
+        "photos/gallery/08_AB-28793169/06_bathroom1.jpg",
+        "photos/gallery/08_AB-28793169/07_bathroom2.jpg",
+        "photos/gallery/08_AB-28793169/08_kitchen.jpg",
+        "photos/gallery/08_AB-28793169/09_dining_patio.jpg"
+      ],
       tag: "Бюджет в Банг Тао"
     },
     {
@@ -307,16 +393,27 @@ window.PHUKET_CATALOG_DATA = {
       priceNote: null,
       budgetStatus7: "target",
       budgetStatus10: null,
-      budgetNote: "В цели с запасом на 7н ($392/чел., 3 king-спальни, запросить фото внутри)",
+      budgetNote: "В цели с запасом на 7н ($392/чел., 3 king-спальни, полная галерея внутри)",
       elecTone: "warn",
       elecShort: "7 THB/кВт·ч по счётчику",
       depositTone: "warn",
       depositShort: "15 000 THB (~$430) наличными",
       pros: "3 полностью изолированные king-спальни с отдельными входами и ванными, инфинити-бассейн, $392/чел.",
-      risks: "6,2 км до Lotus Arena; залог 15 000 THB наличными; запросить фото спален внутри",
+      risks: "6,2 км до Lotus Arena; залог 15 000 THB наличными; часть спален с отдельными входами",
       url7: "https://www.airbnb.com/rooms/1394182534810897328?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1394182534810897328?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/06_AB-897328_1.jpg", "photos/06_AB-897328_2.jpg"],
+      photos: [
+        "photos/gallery/09_AB-1394182534810897328/01_cover.jpg",
+        "photos/gallery/09_AB-1394182534810897328/02_living.jpg",
+        "photos/gallery/09_AB-1394182534810897328/03_bedroom1.jpg",
+        "photos/gallery/09_AB-1394182534810897328/04_bedroom2.jpg",
+        "photos/gallery/09_AB-1394182534810897328/05_bedroom3.jpg",
+        "photos/gallery/09_AB-1394182534810897328/06_bathroom1.jpg",
+        "photos/gallery/09_AB-1394182534810897328/07_kitchen.jpg",
+        "photos/gallery/09_AB-1394182534810897328/08_bathroom2.jpg",
+        "photos/gallery/09_AB-1394182534810897328/09_dining_or_extra.jpg",
+        "photos/gallery/09_AB-1394182534810897328/10_terrace_yard.jpg"
+      ],
       tag: null
     },
     {
@@ -350,7 +447,17 @@ window.PHUKET_CATALOG_DATA = {
       risks: "5,8 км до Lotus Arena; кондо с общим бассейном; запросить чистые фото спален без рекламных плашек",
       url7: "https://www.airbnb.com/rooms/1185983553684448625?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1185983553684448625?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/02_AB-448625_1.jpg", "photos/02_AB-448625_2.jpg"],
+      photos: [
+        "photos/gallery/10_AB-1185983553684448625/01_cover.jpg",
+        "photos/gallery/10_AB-1185983553684448625/02_living.jpg",
+        "photos/gallery/10_AB-1185983553684448625/03_bedroom1.jpg",
+        "photos/gallery/10_AB-1185983553684448625/04_bedroom2.jpg",
+        "photos/gallery/10_AB-1185983553684448625/05_bedroom3.jpg",
+        "photos/gallery/10_AB-1185983553684448625/06_bathroom1.jpg",
+        "photos/gallery/10_AB-1185983553684448625/07_kitchen.jpg",
+        "photos/gallery/10_AB-1185983553684448625/08_bathroom2.jpg",
+        "photos/gallery/10_AB-1185983553684448625/09_dining_or_extra.jpg"
+      ],
       tag: "В цели на 7 и 10н"
     },
     {
@@ -384,7 +491,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Простой интерьер без бассейна; полномочия @PAlex71 не проверены — платить только через эскроу Airbnb",
       url7: "https://www.airbnb.com/rooms/895990845308649001?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/895990845308649001?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/01_AB-649001_1.jpg", "photos/01_AB-649001_2.jpg"],
+      photos: [
+        "photos/gallery/11_AB-895990845308649001/01_cover.jpg",
+        "photos/gallery/11_AB-895990845308649001/02_living.jpg",
+        "photos/gallery/11_AB-895990845308649001/03_bedroom1.jpg",
+        "photos/gallery/11_AB-895990845308649001/04_bedroom2.jpg",
+        "photos/gallery/11_AB-895990845308649001/05_bedroom3.jpg",
+        "photos/gallery/11_AB-895990845308649001/06_bathroom1.jpg",
+        "photos/gallery/11_AB-895990845308649001/07_kitchen.jpg",
+        "photos/gallery/11_AB-895990845308649001/08_dining_or_extra.jpg",
+        "photos/gallery/11_AB-895990845308649001/09_bathroom2.jpg",
+        "photos/gallery/11_AB-895990845308649001/10_backyard_patio.jpg"
+      ],
       tag: "Ультрабюджет · 730 м"
     },
     {
@@ -418,7 +536,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Возможен дневной шум от стройки рядом; общий бассейн комплекса; 10н выше потолка на +$414",
       url7: "https://www.airbnb.com/rooms/1131459465299522655?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1131459465299522655?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/14_AB-522655_1.jpg", "photos/14_AB-522655_2.jpg"],
+      photos: [
+        "photos/gallery/12_AB-1131459465299522655/01_cover.jpg",
+        "photos/gallery/12_AB-1131459465299522655/02_living.jpg",
+        "photos/gallery/12_AB-1131459465299522655/03_bedroom1.jpg",
+        "photos/gallery/12_AB-1131459465299522655/04_bedroom2.jpg",
+        "photos/gallery/12_AB-1131459465299522655/05_bedroom3.jpg",
+        "photos/gallery/12_AB-1131459465299522655/06_bathroom1.jpg",
+        "photos/gallery/12_AB-1131459465299522655/07_kitchen.jpg",
+        "photos/gallery/12_AB-1131459465299522655/08_bathroom2.jpg",
+        "photos/gallery/12_AB-1131459465299522655/09_dining_or_extra.jpg",
+        "photos/gallery/12_AB-1131459465299522655/10_pool.jpg"
+      ],
       tag: "Свет включён"
     },
     {
@@ -452,7 +581,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "На краю потолка $1 950 с учётом света и воды, высокий залог $700; занят на 10 ночей",
       url7: "https://www.airbnb.com/rooms/49580667?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/49580667?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/15_AB-580667_1.jpg", "photos/15_AB-580667_2.jpg"],
+      photos: [
+        "photos/gallery/13_AB-49580667/01_cover.jpg",
+        "photos/gallery/13_AB-49580667/02_living.jpg",
+        "photos/gallery/13_AB-49580667/03_bedroom1.jpg",
+        "photos/gallery/13_AB-49580667/04_bedroom2.jpg",
+        "photos/gallery/13_AB-49580667/05_bedroom3.jpg",
+        "photos/gallery/13_AB-49580667/06_bathroom1.jpg",
+        "photos/gallery/13_AB-49580667/07_kitchen.jpg",
+        "photos/gallery/13_AB-49580667/08_bathroom2.jpg",
+        "photos/gallery/13_AB-49580667/09_dining_or_extra.jpg",
+        "photos/gallery/13_AB-49580667/10_pool.jpg"
+      ],
       tag: "440 м до арены"
     },
     {
@@ -488,7 +628,18 @@ window.PHUKET_CATALOG_DATA = {
       url10: "https://loftyvillas.com/property/3-bedroom-pool-villa-at-trichada-tropical-bang-tao/",
       contactUrl: "https://wa.me/66995875239",
       contactLabel: "WhatsApp Lofty",
-      photos: [],
+      photos: [
+        "photos/gallery/14_LV-Trichada/01_cover.jpg",
+        "photos/gallery/14_LV-Trichada/02_living.jpg",
+        "photos/gallery/14_LV-Trichada/03_bedroom1.jpg",
+        "photos/gallery/14_LV-Trichada/04_bedroom2.jpg",
+        "photos/gallery/14_LV-Trichada/05_bedroom3.jpg",
+        "photos/gallery/14_LV-Trichada/06_bathroom1.jpg",
+        "photos/gallery/14_LV-Trichada/07_bathroom2.jpg",
+        "photos/gallery/14_LV-Trichada/08_kitchen.jpg",
+        "photos/gallery/14_LV-Trichada/09_dining.jpg",
+        "photos/gallery/14_LV-Trichada/10_exterior.jpg"
+      ],
       tag: "Прямой запрос"
     },
     {
@@ -524,7 +675,18 @@ window.PHUKET_CATALOG_DATA = {
       url10: "https://loftyvillas.com/property/3-bedroom-pool-villa-at-oxygen-bang-tao-15m-pool/",
       contactUrl: "https://wa.me/66995875239",
       contactLabel: "WhatsApp Lofty",
-      photos: [],
+      photos: [
+        "photos/gallery/15_LV-Oxygen/01_cover.jpg",
+        "photos/gallery/15_LV-Oxygen/02_living.jpg",
+        "photos/gallery/15_LV-Oxygen/03_bedroom1.jpg",
+        "photos/gallery/15_LV-Oxygen/04_bedroom2.jpg",
+        "photos/gallery/15_LV-Oxygen/05_bedroom3.jpg",
+        "photos/gallery/15_LV-Oxygen/06_bathroom1.jpg",
+        "photos/gallery/15_LV-Oxygen/07_bathroom2.jpg",
+        "photos/gallery/15_LV-Oxygen/08_kitchen.jpg",
+        "photos/gallery/15_LV-Oxygen/09_dining.jpg",
+        "photos/gallery/15_LV-Oxygen/10_balcony.jpg"
+      ],
       tag: "Прямой запрос"
     },
     {
@@ -560,7 +722,18 @@ window.PHUKET_CATALOG_DATA = {
       url10: "https://loftyvillas.com/property/3-bedroom-jungle-pool-villa-in-kamala/",
       contactUrl: "https://wa.me/66995875239",
       contactLabel: "WhatsApp Lofty",
-      photos: [],
+      photos: [
+        "photos/gallery/16_LV-KamalaJungle/01_cover.jpg",
+        "photos/gallery/16_LV-KamalaJungle/02_living.jpg",
+        "photos/gallery/16_LV-KamalaJungle/03_bedroom1.jpg",
+        "photos/gallery/16_LV-KamalaJungle/04_bedroom2.jpg",
+        "photos/gallery/16_LV-KamalaJungle/05_bedroom3.jpg",
+        "photos/gallery/16_LV-KamalaJungle/06_bathroom1.jpg",
+        "photos/gallery/16_LV-KamalaJungle/07_bathroom2.jpg",
+        "photos/gallery/16_LV-KamalaJungle/08_kitchen.jpg",
+        "photos/gallery/16_LV-KamalaJungle/09_dining.jpg",
+        "photos/gallery/16_LV-KamalaJungle/10_courtyard.jpg"
+      ],
       tag: "Прямой запрос"
     },
     {
@@ -594,7 +767,18 @@ window.PHUKET_CATALOG_DATA = {
       risks: "Свободна только на 10 ночей и превышает жёсткий потолок $650/чел. (+$496 к $1 950)",
       url7: "https://www.airbnb.com/rooms/1497688075845336178?check_in=2027-01-13&check_out=2027-01-20&adults=3",
       url10: "https://www.airbnb.com/rooms/1497688075845336178?check_in=2027-01-10&check_out=2027-01-20&adults=3",
-      photos: ["photos/17_AB-336178_1.jpg", "photos/17_AB-336178_2.jpg"],
+      photos: [
+        "photos/gallery/17_AB-1497688075845336178/01_cover.jpg",
+        "photos/gallery/17_AB-1497688075845336178/02_living.jpg",
+        "photos/gallery/17_AB-1497688075845336178/03_bedroom1.jpg",
+        "photos/gallery/17_AB-1497688075845336178/04_bedroom2.jpg",
+        "photos/gallery/17_AB-1497688075845336178/05_bedroom3.jpg",
+        "photos/gallery/17_AB-1497688075845336178/06_bathroom1.jpg",
+        "photos/gallery/17_AB-1497688075845336178/07_bathroom2.jpg",
+        "photos/gallery/17_AB-1497688075845336178/08_kitchen.jpg",
+        "photos/gallery/17_AB-1497688075845336178/09_dining.jpg",
+        "photos/gallery/17_AB-1497688075845336178/10_yard_patio.jpg"
+      ],
       tag: "Сверх потолка"
     }
   ],
