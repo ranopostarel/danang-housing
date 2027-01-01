@@ -1,12 +1,45 @@
 {
-  "updated_at": "2027-01-01T11:46:00+07:00",
+  "updated_at": "2027-01-01T11:50:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 9,
-    "options_total": 0
+    "replied": 10,
+    "options_total": 3
   },
   "talks": [
+    {
+      "id": "lofty_villas",
+      "name": "Lofty Villas",
+      "channel": "WhatsApp",
+      "contact": "+66924754984",
+      "tone": "warn",
+      "status_label": "Дожим отправлен",
+      "last_reply_at": "2027-01-01T11:46:00+07:00",
+      "summary": "В базе до 66 000 бат на 13–20.01 и 10–20.01 нет. Ближайшие на 13–20.01 (без разбивки налогов/уборки): Panora G701 (Сурин, 110 м²) — 77 188 бат (свет вкл., депозит 10 000); Oxygen Villa A3/A4 (Банг Тао, 200 м²) — 85 673 / 86 775 бат + свет 7 бат/кВт·ч. Запрошена прямая скидка на Panora до 66 000 бат all-in и офмаркет 3BR в бюджете.",
+      "options": [
+        {
+          "title": "Panora G701 (Surin, 3BR, 110 м²)",
+          "price_thb": 77188,
+          "url": "https://loftyvillas.com/property/3-bedroom-apartment-in-surin-with-sea-view/",
+          "maps": "https://maps.google.com/?q=7.978392,98.285407",
+          "notes": "Свет включён (до 28 ночей), депозит 10 000 бат, нужна разбивка налогов/уборки"
+        },
+        {
+          "title": "Oxygen Villa A3 (Bang Tao, 3BR, 200 м²)",
+          "price_thb": 85673,
+          "url": "https://loftyvillas.com/property/3-bedroom-pool-villa-at-oxygen-estate-bang-tao-gym/",
+          "maps": "https://maps.google.com/?q=7.9856136,98.2950533",
+          "notes": "Свет отдельно 7 бат/кВт·ч, депозит 10 000 бат"
+        },
+        {
+          "title": "Oxygen Villa A4 (Bang Tao, 3BR, 200 м²)",
+          "price_thb": 86775,
+          "url": "https://loftyvillas.com/property/3-bedroom-pool-villa-at-oxygen-bang-tao-jacuzzi/",
+          "maps": "https://maps.google.com/?q=7.9855795,98.2951610",
+          "notes": "Свет отдельно 7 бат/кВт·ч, депозит 10 000 бат"
+        }
+      ]
+    },
     {
       "id": "villasia",
       "name": "Villasia (Bang Tao)",
