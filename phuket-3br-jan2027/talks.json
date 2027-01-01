@@ -1,12 +1,23 @@
 {
-  "updated_at": "2027-01-01T15:33:00+07:00",
+  "updated_at": "2027-01-01T16:42:00+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 16,
+    "replied": 17,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "r145_66988600800",
+      "name": "Alex Minak (R145 #6)",
+      "channel": "WhatsApp",
+      "contact": "+66988600800",
+      "tone": "bad",
+      "status_label": "Отказ",
+      "last_reply_at": "2027-01-01T16:39:00+07:00",
+      "summary": "Отказ: агентство не занимается арендой, вариантов нет. Контакт закрыт.",
+      "options": []
+    },
     {
       "id": "r145_66822566388",
       "name": "Phuket Agency (R145 #3)",
