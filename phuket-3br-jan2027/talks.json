@@ -1,12 +1,34 @@
 {
-  "updated_at": "2027-01-01T20:00:00+07:00",
+  "updated_at": "2027-01-02T09:08:06+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
-    "replied": 18,
+    "replied": 20,
     "options_total": 1
   },
   "talks": [
+    {
+      "id": "phuket_property_group",
+      "name": "Phuket Property Group (Sack)",
+      "channel": "WhatsApp",
+      "contact": "+66640525905",
+      "tone": "warn",
+      "status_label": "Ищут варианты",
+      "last_reply_at": "2027-01-01T19:11:00+07:00",
+      "summary": "Номер #1 (+66990787103) молчал после 2/2 касаний — закрыт. По номеру #2 (+66640525905) Sack ответил 01.01 в 19:11: проверяет несколько 3BR под бюджет на 13–20.01, пришлёт фото/цену/пин после ответа собственников.",
+      "options": []
+    },
+    {
+      "id": "laguna_surin",
+      "name": "Laguna Surin Local Mgmt",
+      "channel": "Telegram",
+      "contact": "@laguna_surin",
+      "tone": "ok",
+      "status_label": "Ответили в TG",
+      "last_reply_at": "2027-01-01T16:02:00+07:00",
+      "summary": "В WhatsApp (+66925828070) молчали после 2/2 касаний — WA закрыт. В Telegram (@laguna_surin) ответили 01.01: готовы попробовать договориться на таунхаус в Laguna Park. Черновик ответа с бюджетом 34–40 тыс. бат выведен на кнопку Кости.",
+      "options": []
+    },
     {
       "id": "r145_66988600800",
       "name": "Alex Minak (R145 #6)",
