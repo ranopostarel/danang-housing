@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T13:05:56+07:00",
+  "updated_at": "2027-01-02T13:47:19+07:00",
   "stats": {
     "wa_delivered": 26,
     "tg_delivered": 10,
@@ -23,10 +23,10 @@
       "name": "Laguna Surin Local Mgmt",
       "channel": "Telegram",
       "contact": "@laguna_surin",
-      "tone": "ok",
-      "status_label": "Ответили в TG",
+      "tone": "bad",
+      "status_label": "Закрыт (бюджет)",
       "last_reply_at": "2027-01-01T16:02:00+07:00",
-      "summary": "В WhatsApp (+66925828070) молчали после 2/2 касаний — WA закрыт. В Telegram (@laguna_surin) ответили 01.01: готовы попробовать договориться на таунхаус в Laguna Park. Черновик ответа с бюджетом 34–40 тыс. бат выведен на кнопку Кости.",
+      "summary": "В WhatsApp (+66925828070) молчали. В Telegram (@laguna_surin) предложили таунхаус в Laguna Park — вне бюджета, ответ не отправляли, контакт закрыт.",
       "options": []
     },
     {
